@@ -189,3 +189,12 @@ GitHub/local packages. No moderation approval is claimed.
 
 Forever SHA-256: 7ff6f8ee46af21e891c2c86a0d3bec02434fd73f30cd32333eb2ddc7ec59e975
 Classic SHA-256: 4d6367275e45b10ca9e170674adeaa3d9ebfa26ae79a2a60be4d221294df4a25
+
+
+## HunterTools Forever 3.2.43 publication - November 30, 2026
+
+Forever only; Classic Era and MiniMapTools are not part of this publication. Source commit 710807d974cb87182df4e170a0a89213f1e0ea58 pushed to main. GitHub v3.2.43: https://github.com/shaynec777/HunterTools-Forever/releases/tag/v3.2.43 . Release asset digest verified. HunterToolsForever-3.2.43.zip is 396394 bytes, SHA256 e1db7e8d498802d52d55ea699200f38a2af13e20037cad543d581bbf82332679.
+
+CurseForge project 1740323 accepted file 9932720 for Forever 1.60.1 on Release, automatic publication after approval. Last observed author status: Processing; approval is not claimed. File URL: https://www.curseforge.com/wow/addons/huntertools/files/9932720 . The author-dashboard CDN download matches the local/GitHub ZIP digest. The actual project description was saved successfully and read back on the public page with New features and changes (3.2.43, 3.2.35, 3.2.29, 3.2.18), complete grouped All features, setup/details, experimental formula/limits, journal, food/pet/ammo/vendors/trainers/weapons/abilities/aspects/tracking/range/dungeon/finders, menu/launcher options and retained credits. Obsolete loader installation and alias instructions were corrected.
+
+Validation: 57 Forever suites, including 12,096 geometry comparisons; Lua 5.1 syntax, TOC references, ZIP CRC/addon-only root/source equality and Git-index content checked. Git line-ending normalization is accounted for. All 63 Forever installed files match the final release and all 36 matching live SavedVariables files were unchanged during installation. Classic source hashes remained unchanged and no Classic paths were committed in the release. No game control. Local receipts: releases/HunterToolsForever-3.2.43-publication.json and HunterToolsForever-3.2.43-release-install.json (workspace releases folder).
