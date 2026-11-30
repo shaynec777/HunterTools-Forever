@@ -93,3 +93,25 @@ local stale={GetAttribute=function() return 200 end}
 local prior=#messages;F.VerifyAmmoCycle(stale);F.VerifyAmmoCycle(clicked)
 deferred[3]();assert(#messages==prior)
 deferred[4]();assert(#messages==prior+1)
+
+-- A weapon switch can temporarily reject the first ammo equip.
+combat=false;weapon=3;ammo=100;bagAmmo=200;F.db.ammo.autoEquip=true;F.db.ammo.preferredAmmo[3]=200
+F.autoAmmoAttempt=nil;F.autoAmmoPending=nil;F.autoAmmoQueued=nil
+local jobs={};C_Timer={After=function(_,fn) jobs[#jobs+1]=fn end}
+local attempts=0;local confirmations=0
+F.AnnounceAmmoEquipped=function(id) assert(id==200);confirmations=confirmations+1 end
+C_Item.EquipItemByName=function(id) attempts=attempts+1;if attempts>=2 then ammo=id end end
+F.QueueAutoAmmo();jobs[1]();assert(attempts==1 and ammo==100)
+jobs[2]();assert(F.autoAmmoPending and attempts==1)
+-- Duplicate inventory callbacks cannot race a waiting transaction.
+F.TryAutoAmmo();assert(attempts==1)
+jobs[3]();assert(attempts==2 and ammo==200)
+jobs[4]();assert(confirmations==1 and not F.autoAmmoPending)
+-- Permanent rejection stops after three attempts and never claims a level cause.
+jobs={};ammo=100;attempts=0;C_Item.EquipItemByName=function() attempts=attempts+1 end
+F.QueueAutoAmmo();local i=1
+while jobs[i] do jobs[i]();i=i+1;assert(i<15) end
+assert(attempts==3 and not F.autoAmmoPending and confirmations==1)
+assert(not messages[#messages]:find('level requirement',1,true))
+-- A changed weapon invalidates an older confirmation/retry.
+jobs={};attempts=0;F.QueueAutoAmmo();jobs[1]();weapon=2;jobs[2]();assert(not F.autoAmmoAttempt and attempts==1)

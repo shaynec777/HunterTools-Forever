@@ -144,7 +144,7 @@ local function notice(message)
     if F.autoAmmoNotice~=message then F.autoAmmoNotice=message;F.Print(message) end
 end
 function F.TryAutoAmmo()
-    if not F.db or not F.AutoAmmoSettings().autoEquip then F.autoAmmoPending=nil;return end
+    if not F.db or not F.AutoAmmoSettings().autoEquip then F.autoAmmoPending=nil;F.autoAmmoAttempt=nil;return end
     if InCombatLockdown() then return end
     local kind,weapon=F.AutoAmmoWeapon()
     if not kind then return end -- item data may still be loading
@@ -152,7 +152,13 @@ function F.TryAutoAmmo()
     if not compatible(ammo,kind) then F.autoAmmoPending=nil;return end
     local equipped=read(GetInventoryItemID,'player',0)
     if not public(equipped) then return end
-    if equipped==ammo then F.autoAmmoPending=nil;return end
+    local attempt=F.autoAmmoAttempt
+    if attempt and (attempt.weapon~=weapon or attempt.ammo~=ammo or attempt.context~=F.characterContextKey) then F.autoAmmoAttempt=nil;attempt=nil end
+    if equipped==ammo then
+        if attempt and attempt.count>0 then F.ammoDirty=true;F.AnnounceAmmoEquipped(ammo) end
+        F.autoAmmoAttempt=nil;F.autoAmmoPending=nil;return
+    end
+    if attempt and attempt.waiting then return end
     local cursor=read(CursorHasItem)
     if not public(cursor) then return end
     if cursor then notice('Ammo switch waits: finish moving the item on your cursor.');return end
@@ -171,16 +177,30 @@ function F.TryAutoAmmo()
     if not found then notice(locked and 'Preferred ammo is locked; switch waits for inventory to settle.' or 'Preferred ammo is not in your bags.');return end
     local equip=C_Item and C_Item.EquipItemByName or EquipItemByName
     if type(equip)~='function' then F.Print('Automatic ammo equipping is unavailable on this client.');F.autoAmmoPending=nil;return end
-    F.autoAmmoPending=nil
+    if not attempt then attempt={weapon=weapon,ammo=ammo,context=F.characterContextKey,count=0};F.autoAmmoAttempt=attempt end
+    attempt.count=attempt.count+1;attempt.waiting=true;F.autoAmmoPending=nil
     local ok=pcall(equip,ammo)
-    if not ok then F.Print('Ammo could not be equipped. Equip it manually.');return end
+    if not ok then F.autoAmmoAttempt=nil;F.AmmoSwitchMessage('Preferred ammo could not be equipped. Equip it manually.');return end
     local function verify()
-        if not F.db or InCombatLockdown() then return end
+        if F.autoAmmoAttempt~=attempt or not F.db or attempt.context~=F.characterContextKey then return end
+        if not F.AutoAmmoSettings().autoEquip then F.autoAmmoAttempt=nil;return end
+        if InCombatLockdown() then attempt.waiting=false;F.autoAmmoPending=true;return end
         local currentKind,currentWeapon=F.AutoAmmoWeapon()
-        if currentWeapon~=weapon or currentKind~=kind then return end
+        if currentWeapon~=weapon or currentKind~=kind or F.AutoAmmoSettings().preferredAmmo[kind]~=ammo then F.autoAmmoAttempt=nil;return end
         local current=read(GetInventoryItemID,'player',0)
-        if public(current) and current==ammo then F.ammoDirty=true;F.AnnounceAmmoEquipped(ammo)
-        else F.Print('Preferred ammo was not equipped; check its level requirement or equip it manually.') end
+        if public(current) and current==ammo then
+            F.autoAmmoAttempt=nil;F.autoAmmoPending=nil;F.ammoDirty=true;F.AnnounceAmmoEquipped(ammo);return
+        end
+        if attempt.count<3 and C_Timer and C_Timer.After then
+            F.autoAmmoPending=true
+            C_Timer.After(0.4,function()
+                if F.autoAmmoAttempt~=attempt or attempt.context~=F.characterContextKey then return end
+                attempt.waiting=false;F.TryAutoAmmo()
+            end)
+        else
+            F.autoAmmoAttempt=nil;F.autoAmmoPending=nil
+            F.AmmoSwitchMessage('Could not equip preferred ammo ('..F.AmmoInfo(ammo)..') after the weapon switch. Equip it manually.')
+        end
     end
     if C_Timer and C_Timer.After then C_Timer.After(0.2,verify) else verify() end
 end
@@ -221,6 +241,7 @@ function F.OpenAutoAmmoSettings()
             if InCombatLockdown() then return end
             local a=F.AutoAmmoSettings();for i,mode in ipairs(modes) do if a.switchMessage==mode then a.switchMessage=modes[i%#modes+1];break end end;p:Refresh()
         end)
+        if F.BindMenuChoice then F.BindMenuChoice(p.message,'Ammo switch messages',{{'banner','On-screen'},{'chat','Chat'},{'both','Both'},{'off','Off'}},function() return F.AutoAmmoSettings().switchMessage end,function(v) F.AutoAmmoSettings().switchMessage=v end,function() p:Refresh() end) end
         local help=p:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');help:SetPoint('TOPLEFT',25,-322);help:SetWidth(490);help:SetText('Key Bindings > AddOns > HunterTools: Cycle ammo. Choices must be saved before combat.')
         button('Remember equipped ammo',25,-245,F.RememberAutoAmmo)
         button('Clear saved ammo',280,-245,function() F.AutoAmmoSettings().preferredAmmo={};F.autoAmmoPending=nil;F.RefreshAutoAmmoButton() end)
@@ -234,6 +255,7 @@ function F.OpenAutoAmmoSettings()
             self.message:SetText('Ammo switch message: '..({banner='Banner',chat='Chat',both='Banner + chat',off='Off'})[a.switchMessage])
         end
     end
+    if F.FinishMenu then F.FinishMenu(F.autoAmmoPanel,540,450) end
     F.autoAmmoPanel:Refresh();F.autoAmmoPanel:Show()
 end
 local frame=CreateFrame('Frame')

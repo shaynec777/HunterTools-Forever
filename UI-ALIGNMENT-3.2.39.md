@@ -1,0 +1,15 @@
+# HunterTools 3.2.39 local UI alignment
+
+Both editions default to native WoW dark panels. The main settings sidebar retains the persistent **Classic menu look (HunterTools)** checkbox for the original green appearance. Gameplay overlays, artwork, secure actions, slash commands and saved data scopes are retained.
+
+Native menus use common Back/Previous/Next/Add/Remove/Clear/Clear mark/Reset position/Refresh labels where those actions exist, 24px ordinary actions, 28px category headers, 12px outer panel insets, and existing content-specific spacing for multi-line rows. Native font colors apply to shared menu text; learned-rank, item-quality and gameplay-warning colors remain meaningful.
+
+Single-choice popups replace cycling buttons for food rule list, food level order, hunger text destination, feeder text density, ammunition reminder destination, ammo-upgrade destination, trainer type, trainer zones, vendor zones and restocking scope. Forever additionally has the ammo-switch message destination; Classic has no automatic-ammo module to invent or port here. Popups use client-supported check controls with exactly one checked value. Existing scope-preview choices already have exclusive checked state and level-dependent availability.
+
+Mob/Player Finder rows select in native mode, with a separate Remove action and explicit selected state. Classic green mode retains row-click removal. Reused finder callbacks resolve current settings after a context change instead of retaining the previous ruleset's settings. Removal rejects stale root/context callbacks. Weapon catalog filters now highlight the active type/source.
+
+Native saved pet-list deletion names the affected pet/group and states its food-rule scope, with Cancel and Delete. The backend rechecks active-pet protection; changed group membership, character context, or ruleset requires a fresh review. Bulk deletion rechecks its entire inactive-record signature. Closing the owner, Escape, Cancel or combat discards pending confirmation. Nothing deletes a pet, character, journal or ability history. Classic green mode retains its previous two-click interaction and protections.
+
+No alt deletion, Character selector, Bags/Bank snapshot UI, Pawn alt-upgrade arrows, mailing recipient/quantity controls, import profiles or minimap launcher exist here; none were added for visual symmetry. Existing source colors, experimental weapon labels, portrait preference, data retention and ruleset boundaries are retained. Performance remains an existing slash-command diagnostic. Multi-line list rows retain their larger heights for readability; gameplay/secure targeting overlays retain their established layout and visuals.
+
+Validation uses Lua 5.1 mocked client widgets, regression suites in both editions, fixture migration/ruleset tests and scoped deletion tests. No live WoW interaction is performed. Installation must verify all package file hashes and preserve live SavedVariables. Visual layout, mouse/keyboard navigation, combat lockdown and game notifications still need a live-client smoke test.

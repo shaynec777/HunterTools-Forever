@@ -89,6 +89,7 @@ function F.OpenAmmoSettings()
         end
         F.ResetAmmoReminder(); p:Refresh()
     end)
+    if F.BindMenuChoice then F.BindMenuChoice(mode,'Reminder destination',{{'screen','On-screen'},{'chat','Chat'},{'both','Both'},{'off','No text (sound only)'}},function() return F.db.ammo.mode end,function(v) F.db.ammo.mode=v;F.ResetAmmoReminder() end,function() p:Refresh() end) end
     button('Test reminder',450,159,180,function()
         F.ScanAmmo(); local id=next(F.db.ammo.selected); F.ShowAmmoReminder(id,id and (F.ammoCounts or {})[id] or 0,true)
     end)

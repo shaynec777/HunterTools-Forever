@@ -61,7 +61,21 @@ F.WatchPlayer('[bad]');assert(#s.watches==1)
 s.watches={};assert(F.WatchPlayer('Leona Star'));assert(s.watches[1]=='Leona Star')
 for i=2,8 do assert(F.WatchPlayer('Player'..i)) end
 assert(not F.WatchPlayer('Ninth') and #s.watches==8)
-F.playerFinderPanel.rows[1].scripts.OnClick();assert(#s.watches==7)
+F.characterContextKey="test-context"
+F.MenuUsesClassicLook=function() return false end
+F.OpenPlayerFinder()
+local panel=F.playerFinderPanel
+panel.rows[1].scripts.OnClick();assert(#s.watches==8 and panel.selectedWatch==s.watches[1],'native rows select without deletion')
+combat=true;panel.remove.scripts.OnClick();assert(#s.watches==8);combat=false
+local oldRoot=F.db;F.db={};panel.remove.scripts.OnClick();assert(#s.watches==8,'stale root cannot remove');F.db=oldRoot
+panel.remove.scripts.OnClick();assert(#s.watches==7 and rawget(panel,'selectedWatch')==nil)
+local previousRoot=F.db
+F.db={};F.OpenPlayerFinder();local other=F.PlayerFinderSettings()
+F.WatchPlayer('Other context');panel.rows[1].scripts.OnClick();panel.remove.scripts.OnClick()
+assert(#other.watches==0 and #s.watches==7,'reused panel edits only the new context')
+F.db=previousRoot;F.OpenPlayerFinder()
+F.MenuUsesClassicLook=nil
+
 F.playerFinderPanel.input:SetText('New Player');F.playerFinderPanel.input.scripts.OnEnterPressed();assert(#s.watches==8)
 -- Player-target pings reuse the safe nameplate highlight but accept player targets.
 units.target={name='Leona Star',guid='Player-1-ABC',player=true}

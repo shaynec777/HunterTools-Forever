@@ -128,11 +128,9 @@ loader:SetScript('OnEvent',function(_,event,a,b,c)
         loader:UnregisterEvent('ADDON_LOADED')
         F.LoadSettings()
         F.ReplayPetAbilityLearning()
-        SLASH_FEEDOMATICTOO1='/ht'
-        SLASH_FEEDOMATICTOO3='/fom'
-        SLASH_FEEDOMATICTOO4='/huntertools'
-        SLASH_FEEDOMATICTOO2='/feedomatictoo'
-        SlashCmdList.FEEDOMATICTOO=function(text)
+        SLASH_HUNTERTOOLSFOREVER1='/ht'
+        SLASH_HUNTERTOOLSFOREVER2='/huntertools'
+        SlashCmdList.HUNTERTOOLSFOREVER=function(text)
             local playerName=(text or ''):match('^%s*[Pp][Ll][Aa][Yy][Ee][Rr][Ff][Ii][Nn][Dd][Ee][Rr]%s+(.+)$')
             if playerName then F.WatchPlayer(playerName);F.OpenPlayerFinder();return end
             if (text or ''):lower():match('^%s*playerfinder%s*$') then F.OpenPlayerFinder();return end

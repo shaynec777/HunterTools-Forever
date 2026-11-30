@@ -255,6 +255,7 @@ function F.OpenAmmoUpgradeSettings()
             local settings=F.AmmoUpgradeSettings();settings.mode=({screen='chat',chat='both',both='screen'})[settings.mode]
             F.ResetAmmoUpgradeNotifications();p:Refresh()
         end)
+        if F.BindMenuChoice then F.BindMenuChoice(p.destination,'Upgrade alert destination',{{'screen','On-screen'},{'chat','Chat'},{'both','Both'}},function() return F.AmmoUpgradeSettings().mode end,function(v) F.AmmoUpgradeSettings().mode=v;F.ResetAmmoUpgradeNotifications() end,function() p:Refresh() end) end
         text('0.1-120 minutes. Alerts for depleted ammo or usable upgrades. Enter saves.',-211)
         text('Compares equipped ammo and carried stock for your weapon, level and faction.\nThe ammo list marks lower-damage choices red [Obsolete] only while recommendations and Ammo Reminder are enabled.',-244)
         p.advice=text('',-296);p.advice:SetHeight(265)

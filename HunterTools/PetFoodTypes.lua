@@ -1,5 +1,5 @@
 local _,F=...
--- Classic diet facts from the locally retained original Feed-O-Matic food list.
+-- Classic diet groups from the original Gazmik Fizzwidget food reference.
 -- Unknown Forever items are never classified by name.
 F.petFoodTypes={
  [4607]="Fungus",

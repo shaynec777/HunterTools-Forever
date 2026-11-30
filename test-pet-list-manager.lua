@@ -44,6 +44,20 @@ local before=count(F.db.petFoodLists);selected.scripts.OnClick();assert(count(F.
 selected.scripts.OnClick();assert(count(F.db.petFoodLists)==before-1 and p.result.text:find('deleted',1,true))
 F.OpenPetLists();assert(count(F.db.petFoodLists)==before-1,'reopening must not restore deleted defaults')
 local beforeAll=count(F.db.petFoodLists);all.scripts.OnClick();assert(count(F.db.petFoodLists)==beforeAll);all.scripts.OnClick();assert(count(F.db.petFoodLists)==0)
+-- Native confirmation uses the same scope-safe backend, with stale-list revalidation.
+local pending
+F.MenuUsesClassicLook=function() return false end
+F.ConfirmMenuAction=function(title,message,action) assert(title:find('pet lists',1,true));pending=action end
+F.db.petFoodLists.fixture={name='Inactive',family='Cat',whitelist={},blacklist={[1]=true}}
+F.db.knownPetAbilities={bite=4};F.db.beastJournal={records={[999]={name='Keep'}}};F.db.otherScope={history={1,2,3}}
+p:Refresh();selected.scripts.OnClick();assert(pending and F.db.petFoodLists.fixture,'opening does not delete')
+pending=nil;assert(F.db.petFoodLists.fixture,'Cancel leaves records intact')
+selected.scripts.OnClick();F.db.petFoodLists.extra={name='Other',family='Bear',whitelist={},blacklist={}}
+pending();assert(not F.db.petFoodLists.fixture and F.db.petFoodLists.extra,'selected removal preserves other group')
+assert(F.db.knownPetAbilities.bite==4 and F.db.beastJournal.records[999].name=='Keep' and F.db.otherScope.history[3]==3)
+all.scripts.OnClick();assert(pending);F.db.petFoodLists.new={name='New',family='Wolf',whitelist={},blacklist={}};pending();assert(F.db.petFoodLists.extra and F.db.petFoodLists.new,'bulk confirmation rejects changed membership')
+p:Refresh();all.scripts.OnClick();pending();assert(next(F.db.petFoodLists)==nil)
+F.MenuUsesClassicLook=nil;F.ConfirmMenuAction=nil
 guid='guid-5';F.FoodLists();F.OpenPetLists();assert(count(F.db.petFoodLists)==1 and p.group)
 F.sessionPetFoodLists=nil;F.petFoodGuidProfiles=nil;F.LoadSettings();F.FoodLists();assert(count(F.db.petFoodLists)==1,'reload must reuse the single default profile')
 -- Defaults allow every edible food; protections and explicit restrictions win.

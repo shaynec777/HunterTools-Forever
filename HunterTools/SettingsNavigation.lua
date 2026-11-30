@@ -47,6 +47,8 @@ local originals={}
 for _,category in ipairs(categories) do for _,page in ipairs(category[2]) do originals[page[2]]=F[page[2]] end end
 local oldHide=F.HideConfigPages
 F.HideConfigPages=function()
+    if F.menuChoicePopup then F.menuChoicePopup:Hide() end
+    if F.menuConfirmPopup then F.menuConfirmPopup:Hide() end
     local shell=F.settingsShell
     if F.settingsEmbedding and F.configPanel==shell then
         F.configPanel=nil;oldHide();F.configPanel=shell
@@ -76,7 +78,7 @@ local function build()
     for i,category in ipairs(categories) do
         local index=i
         local b=CreateFrame('Button',nil,p,'UIPanelButtonTemplate');b:SetSize(216,31);b:SetPoint('TOPLEFT',24,-65-(i-1)*36);b:SetText(category[1])
-        b:SetScript('OnClick',function() F.OpenSettingsPage(index,1) end);p.categoryButtons[i]=b
+        b:SetScript('OnClick',function() F.OpenSettingsPage(index,1) end);b.menuHeader=true;p.categoryButtons[i]=b
     end
     F.MenuText(p,'Pages',27,-338,210,'GameFontNormal')
     for i=1,5 do
@@ -84,7 +86,9 @@ local function build()
         local b=CreateFrame('Button',nil,p,'UIPanelButtonTemplate');b:SetSize(216,38);b:SetPoint('TOPLEFT',24,-365-(i-1)*43)
         b:SetScript('OnClick',function() F.OpenSettingsPage(p.category,index) end);p.pageButtons[i]=b
     end
-    F.MenuText(p,'Settings save immediately.\nExisting slash commands still work.',27,-656,210)
+    if F.AddMenuLookControl then F.AddMenuLookControl(p,24,-610,175) end
+    if F.AddMinimapLauncherControls then F.AddMinimapLauncherControls(p) end
+    F.MenuText(p,'Settings save immediately.',27,-754,210)
     p:SetScript('OnHide',function() if p.current then p.current:Hide() end end)
     return p
 end
@@ -112,7 +116,7 @@ function F.OpenSettingsPage(categoryIndex,pageIndex)
         if control:GetObjectType()=='Button' then
             local text=control:GetText()
             local small=type(control:GetWidth())=='number' and control:GetWidth()<=40
-            if (type(text)=='string' and text:match('^Back to ')) or (small and not text) then control:Hide() end
+            if (type(text)=='string' and (text=='Back' or text:match('^Back to '))) or (small and not text) then control:Hide() end
         end
     end
     if page[4] and page[2]~='OpenTooltipSettings' and child.SelectTab then child:SelectTab(page[4]) end
@@ -124,6 +128,7 @@ function F.OpenSettingsPage(categoryIndex,pageIndex)
         local sub=category[2][i];b:SetShown(sub~=nil)
         if sub then b:SetText((i==pageIndex and '|cffffd580' or '')..sub[1]..(i==pageIndex and '|r' or '')) end
     end
+    if F.MenuUsesClassicLook and p.menuLookCheck then p.menuLookCheck:SetChecked(F.MenuUsesClassicLook()) end
     F.FinishMenu(p,1040,780);child:Show();p:Show()
 end
 function F.OpenConfig()

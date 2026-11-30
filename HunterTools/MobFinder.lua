@@ -347,17 +347,23 @@ function F.UpdateMobFinderUI()
     local s=F.MobFinderSettings();local found=F.mobFinderFound
     p.pause:SetText(s.enabled and 'Pause' or 'Resume')
     p.status:SetText(InCombatLockdown() and 'Combat: detection paused' or not s.enabled and 'Paused' or #s.watches==0 and 'Enter a mob name to start watching.' or found and (found.name..(found.distance and (' - ~%d yd'):format(found.distance) or '')..'\n'..(F.mobFinderLocationStatus or found.source)) or 'Watching - no matching mob currently detected')
-    for i,b in ipairs(p.rows) do local row=s.watches[i];b:SetText(row and (row.name..'  [remove]') or '');b:SetShown(row~=nil) end
+    for i,b in ipairs(p.rows) do local row=s.watches[i];b:SetText(row and (row.name..((F.MenuUsesClassicLook and not F.MenuUsesClassicLook()) and (p.selectedWatch==row and '  [selected]' or '') or '  [remove]')) or '');b:SetShown(row~=nil) end
+    if type(p.remove)=='table' or type(p.remove)=='userdata' then
+        local native=F.MenuUsesClassicLook and not F.MenuUsesClassicLook()
+        p.remove:SetShown(native)
+        local selected=false;for _,row in ipairs(s.watches) do if row==p.selectedWatch then selected=true end end
+        p.remove:SetEnabled(selected and not InCombatLockdown())
+    end
 end
 function F.OpenMobFinder()
     if InCombatLockdown() then F.Print('Open Mob Finder after combat.');return end
     local s=F.MobFinderSettings()
     if not F.mobFinderPanel then
         local p=CreateFrame('Frame','HunterToolsMobFinder',UIParent,'BackdropTemplate');F.mobFinderPanel=p
-        p:SetSize(430,510);p:SetPoint('CENTER',UIParent,'CENTER',s.x,s.y);p:SetClampedToScreen(true);p:SetMovable(true);p:EnableMouse(true);p:RegisterForDrag('LeftButton')
+        p:SetSize(430,510);p:SetPoint('CENTER',UIParent,'CENTER',F.MobFinderSettings().x,F.MobFinderSettings().y);p:SetClampedToScreen(true);p:SetMovable(true);p:EnableMouse(true);p:RegisterForDrag('LeftButton')
         p:SetBackdrop({bgFile='Interface\\Buttons\\WHITE8X8',edgeFile='Interface\\DialogFrame\\UI-DialogBox-Border',edgeSize=18});p:SetBackdropColor(0.035,0.047,0.044,1)
-        p:SetScript('OnDragStart',function() if IsShiftKeyDown() and not InCombatLockdown() and not s.locked then p:StartMoving() end end)
-        p:SetScript('OnDragStop',function() p:StopMovingOrSizing();local x,y=p:GetCenter();local px,py=UIParent:GetCenter();if num(x) and num(y) and num(px) and num(py) then s.x=x-px;s.y=y-py end end)
+        p:SetScript('OnDragStart',function() if IsShiftKeyDown() and not InCombatLockdown() and not F.MobFinderSettings().locked then p:StartMoving() end end)
+        p:SetScript('OnDragStop',function() p:StopMovingOrSizing();local x,y=p:GetCenter();local px,py=UIParent:GetCenter();if num(x) and num(y) and num(px) and num(py) then F.MobFinderSettings().x=x-px;F.MobFinderSettings().y=y-py end end)
         table.insert(UISpecialFrames,'HunterToolsMobFinder')
         local close=CreateFrame('Button',nil,p,'UIPanelCloseButton');close:SetPoint('TOPRIGHT',-4,-4)
         F.MenuText(p,'Mob Finder',22,-22,365,'GameFontNormalLarge')
@@ -367,21 +373,29 @@ function F.OpenMobFinder()
         local function add() if F.WatchMob(p.input:GetText()) then p.input:SetText('');p.input:ClearFocus() end end
         btn('Watch',320,-75,88,add);p.input:SetScript('OnEnterPressed',add);p.input:SetScript('OnEscapePressed',function(self) self:ClearFocus() end)
         btn('Watch target',22,-111,125,function() if not InCombatLockdown() and query(UnitIsPlayer,'target')==false and query(UnitPlayerControlled,'target')==false then F.WatchMob(query(UnitName,'target'),F.BeastNPCID and F.BeastNPCID('target')) end end)
-        p.pause=btn('Pause',157,-111,115,function() if InCombatLockdown() then return end;s.enabled=not s.enabled;F.ScanMobFinder() end)
-        btn('Stop / clear',282,-111,125,function() if InCombatLockdown() then return end;s.watches={};lastSeen={};lastByID={};F.ScanMobFinder() end)
+        p.pause=btn('Pause',157,-111,115,function() if InCombatLockdown() then return end;F.MobFinderSettings().enabled=not F.MobFinderSettings().enabled;F.ScanMobFinder() end)
+        btn('Stop / clear',282,-111,125,function() if InCombatLockdown() then return end;F.MobFinderSettings().watches={};lastSeen={};lastByID={};F.ScanMobFinder() end)
         p.status=F.MenuText(p,'',22,-150,330);p.status:SetHeight(44)
         p.arrow=p:CreateTexture(nil,'OVERLAY');p.arrow:SetSize(34,34);p.arrow:SetPoint('TOPRIGHT',-25,-153);p.arrow:SetTexture('Interface\\Minimap\\MinimapArrow');p.arrow:Hide()
         p.rows={}
-        for i=1,8 do local index=i;p.rows[i]=btn('',22,-200-(i-1)*25,385,function() if InCombatLockdown() then return end;table.remove(s.watches,index);F.ScanMobFinder() end) end
+        for i=1,8 do local index=i;p.rows[i]=btn('',22,-200-(i-1)*25,385,function() if InCombatLockdown() then return end;if F.MenuUsesClassicLook and not F.MenuUsesClassicLook() then p.selectedWatch=F.MobFinderSettings().watches[index];F.UpdateMobFinderUI();return end;table.remove(F.MobFinderSettings().watches,index);F.ScanMobFinder() end) end
         local function check(label,x,y,key)
-            local c=CreateFrame('CheckButton',nil,p,'UICheckButtonTemplate');c:SetPoint('TOPLEFT',x,y);c:SetChecked(s[key]);F.MenuText(c,label,30,-7,150)
-            c:SetScript('OnClick',function(self) if InCombatLockdown() then self:SetChecked(s[key]);return end;s[key]=self:GetChecked() and true or false;F.ScanMobFinder() end)
+            local c=CreateFrame('CheckButton',nil,p,'UICheckButtonTemplate');c:SetPoint('TOPLEFT',x,y);c:SetChecked(F.MobFinderSettings()[key]);F.MenuText(c,label,30,-7,150)
+            c:SetScript('OnClick',function(self) if InCombatLockdown() then self:SetChecked(F.MobFinderSettings()[key]);return end;F.MobFinderSettings()[key]=self:GetChecked() and true or false;F.ScanMobFinder() end)
         end
         check('Sound',20,-405,'sound');check('Screen alert',215,-405,'banner')
         check('Direction arrow',20,-435,'navigation');check('Map markers',215,-435,'markers')
         check('Partial names',20,-465,'partial');check('Lock position',215,-465,'locked')
+        p.remove=btn('Remove',282,-502,125,function()
+            if InCombatLockdown() or p.watchRoot~=F.db or p.watchContext~=F.characterContextKey then return end
+            for i,row in ipairs(F.MobFinderSettings().watches) do if row==p.selectedWatch then table.remove(F.MobFinderSettings().watches,i);break end end
+            p.selectedWatch=nil;F.ScanMobFinder()
+        end)
         p:SetScript('OnHide',function() p.input:ClearFocus() end)
     end
+    local p=F.mobFinderPanel;local native=F.MenuUsesClassicLook and not F.MenuUsesClassicLook()
+    p.remove:SetShown(native);p.selectedWatch=nil;p.watchRoot=F.db;p.watchContext=F.characterContextKey
+    if F.FinishMenu then p:SetHeight(native and 550 or 510);F.FinishMenu(p,430,native and 550 or 510) end
     F.UpdateMobFinderUI();F.mobFinderPanel:Show();F.ScanMobFinder()
 end
 function F.DebugMobFinder()

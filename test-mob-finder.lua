@@ -99,7 +99,21 @@ ClosestUnitPosition=nil;issecretvalue=nil
 s.watches={};F.ScanMobFinder();assert(not F.mobFinderFound)
 for i=1,8 do assert(F.WatchMob('Mob '..i,100+i)) end
 assert(not F.WatchMob('Ninth',200) and #s.watches==8)
-F.mobFinderPanel.rows[1].scripts.OnClick();assert(#s.watches==7)
+F.characterContextKey="test-context"
+F.MenuUsesClassicLook=function() return false end
+F.OpenMobFinder()
+local panel=F.mobFinderPanel
+panel.rows[1].scripts.OnClick();assert(#s.watches==8 and panel.selectedWatch==s.watches[1],'native rows select without deletion')
+combat=true;panel.remove.scripts.OnClick();assert(#s.watches==8);combat=false
+local oldRoot=F.db;F.db={};panel.remove.scripts.OnClick();assert(#s.watches==8,'stale root cannot remove');F.db=oldRoot
+panel.remove.scripts.OnClick();assert(#s.watches==7 and rawget(panel,'selectedWatch')==nil)
+local previousRoot=F.db
+F.db={};F.OpenMobFinder();local other=F.MobFinderSettings()
+F.WatchMob('Other context');panel.rows[1].scripts.OnClick();panel.remove.scripts.OnClick()
+assert(#other.watches==0 and #s.watches==7,'reused panel edits only the new context')
+F.db=previousRoot;F.OpenMobFinder()
+F.MenuUsesClassicLook=nil
+
 F.mobFinderPanel.input:SetText('New mob');F.mobFinderPanel.input.scripts.OnEnterPressed();assert(#s.watches==8)
 F.mobFinderPanel.pause.scripts.OnClick();assert(not s.enabled)
 F.mobFinderPanel.pause.scripts.OnClick();assert(s.enabled)

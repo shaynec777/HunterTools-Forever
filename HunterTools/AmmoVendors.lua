@@ -316,6 +316,10 @@ function F.OpenAmmoVendors()
         end
         p.zones=button('Current zone',24,-60,180,function() p.allZones=not p.allZones;p.page=1;p:Refresh() end)
         p.stock=button('Upgrades only',215,-60,180,function() p.restock=not p.restock;p.page=1;p:Refresh() end)
+        if F.BindMenuChoice then
+            F.BindMenuChoice(p.zones,'Zones',{{false,'Current zone'},{true,'All known zones'}},function() return p.allZones==true end,function(v) p.allZones=v;p.page=1 end,function() p:Refresh() end)
+            F.BindMenuChoice(p.stock,'Seller stock',{{false,'Upgrades only'},{true,'Include restocking'}},function() return p.restock==true end,function(v) p.restock=v;p.page=1 end,function() p:Refresh() end)
+        end
         p.clearVendorButton=button('Clear Vendor Mark',406,-60,218,function() F.ClearAmmoVendorMarker() end,true)
         if F.SetupAmmoVendorClearButton then F.SetupAmmoVendorClearButton(p.clearVendorButton) end
         p.rows={};for i=1,6 do

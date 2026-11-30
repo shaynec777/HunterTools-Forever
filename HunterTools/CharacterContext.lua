@@ -33,7 +33,7 @@ end
 function F.ResetCharacterRuntime()
     if F.StopPerformanceTest then F.StopPerformanceTest() end
     for _,key in ipairs({'food','foodCount','foodScanAt','foodScanPet','foodEntrySnapshot','foodEntryReadyAt',
-        'autoAmmoVerifyToken','autoAmmoNotice','autoAmmoPending','autoAmmoQueued','foodInventorySnapshot','foodDirtyInventoryOnly','foodScanDeferUntil','foodScanDeferred','pendingFoodItemIDs','protectedFoodReasons','bagFoodCounts',
+        'autoAmmoAttempt','autoAmmoVerifyToken','autoAmmoNotice','autoAmmoPending','autoAmmoQueued','foodInventorySnapshot','foodDirtyInventoryOnly','foodScanDeferUntil','foodScanDeferred','pendingFoodItemIDs','protectedFoodReasons','bagFoodCounts',
         'sessionPetFoodLists','petFoodGuidProfiles','petAbilitiesCache','ammoCounts','ammoScanAt',
         'ammoEntrySnapshot','ammoEntryReadyAt','ammoAlerts','pendingFeed','pendingFeedNotice','feedAttempt','waitUntil',
         'pendingItems','lockedFood','questFood','questFoodIDs','questFoodNames','questFoodLastScan','petAlertRuntime','petAlertDiagnostics',

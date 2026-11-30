@@ -242,8 +242,11 @@ function F.OpenTrainers()
         p.kind='hunter'
         p.kindButton=button('Hunter trainers',24,-60,180)
         p.kindButton:SetScript('OnClick',function() if InCombatLockdown() then return end;p.kind=p.kind=='hunter' and 'pet' or 'hunter';p.page=1;p:Refresh() end)
+        if F.BindMenuChoice then F.BindMenuChoice(p.kindButton,'Trainer type',{{'hunter','Hunter trainers'},{'pet','Pet trainers'}},function() return p.kind end,function(v) p.kind=v;p.page=1 end,function() p:Refresh() end) end
         p.zones=button('Current zone',215,-60,180)
+        -- Keep the original handler for the Classic skin.
         p.zones:SetScript('OnClick',function() if InCombatLockdown() then return end;p.allZones=not p.allZones;p.page=1;p:Refresh() end)
+        if F.BindMenuChoice then F.BindMenuChoice(p.zones,'Zones',{{false,'Current zone'},{true,'All known zones'}},function() return p.allZones==true end,function(v) p.allZones=v;p.page=1 end,function() p:Refresh() end) end
         local clear=button('Clear marker',406,-60,218,true);F.SetupTrainerClearButton(clear)
         p.rows={}
         for i=1,6 do

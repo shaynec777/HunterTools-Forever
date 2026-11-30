@@ -86,6 +86,7 @@ function F.OpenFoodList()
     editMode:SetScript('OnClick',function()
         p.editList=p.editList=='blacklist' and 'whitelist' or 'blacklist'; p:Refresh()
     end)
+    if F.BindMenuChoice then F.BindMenuChoice(editMode,'Food rule list',{{'blacklist','Blocked foods'},{'whitelist','Allowed foods'}},function() return p.editList end,function(v) p.editList=v end,function() p:Refresh() end) end
     local ammo=CreateFrame('Button',nil,p,'UIPanelButtonTemplate')
     ammo:SetSize(140,24); ammo:SetPoint('BOTTOMLEFT',25,16); ammo:SetText('Back to tools')
     ammo:SetScript('OnClick',function() p:Hide(); F.OpenConfig() end)
@@ -106,6 +107,7 @@ function F.OpenFoodList()
         F.db.foodOrder=F.db.foodOrder=='low' and 'high' or 'low'
         F.bagsDirty=true;F.foodDirtyInventoryOnly=false; F.Refresh(true); p:Refresh()
     end)
+    if F.BindMenuChoice then F.BindMenuChoice(order,'Food item level',{{'low','Low to high'},{'high','High to low'}},function() return F.db.foodOrder end,function(v) F.db.foodOrder=v;F.bagsDirty=true;F.foodDirtyInventoryOnly=false;F.Refresh(true) end,function() p:Refresh() end) end
     local explanation=p.feedingPage:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall')
     explanation:SetPoint('TOPLEFT',25,-145); explanation:SetWidth(630)
     explanation:SetJustifyH('LEFT')
@@ -141,6 +143,7 @@ function F.OpenFoodList()
         end
         updateReminderLabel()
     end)
+    if F.BindMenuChoice then F.BindMenuChoice(reminderMode,'Text reminders',{{'off','Off'},{'chat','Chat'},{'screen','On-screen'},{'both','Both'}},function() return F.db.textReminder end,function(v) F.db.textReminder=v end,updateReminderLabel) end
     local testReminder=CreateFrame('Button',nil,p.feedingPage,'UIPanelButtonTemplate')
     testReminder:SetSize(125,25); testReminder:SetPoint('TOPLEFT',505,-265)
     testReminder:SetText('Test reminder')
@@ -219,6 +222,7 @@ function F.OpenFoodList()
         F.db.feederTextMode=nextMode[F.db.feederTextMode or 'verbose'] or 'verbose'
         updateFeederText();F.Refresh()
     end)
+    if F.BindMenuChoice then F.BindMenuChoice(feederText,'Feeder text',{{'verbose','Verbose'},{'simplified','Simplified'},{'off','Off'}},function() return F.db.feederTextMode or 'verbose' end,function(v) F.db.feederTextMode=v;F.Refresh() end,updateFeederText) end
     updateFeederText()
     local alertStatus=p.feedingPage:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall')
     alertStatus:SetPoint('TOPLEFT',25,-465);alertStatus:SetWidth(630);alertStatus:SetJustifyH('LEFT')
@@ -365,6 +369,18 @@ function F.OpenPetLists()
         for _,candidate in ipairs(F.SavedPetListGroups()) do if candidate.id==p.key then group=candidate end end
         if not group then p:Refresh();return end
         if group.active then result:SetText('Dismiss or switch pets first. Unknown-family legacy lists sharing your pet\'s name are protected too.');return end
+        if F.ConfirmMenuAction and not F.MenuUsesClassicLook() then
+            local key,signature=group.id,table.concat(group.keys,'\n')
+            F.ConfirmMenuAction('Delete saved pet lists',('Delete food rules for %s (%s)? Only this saved pet group is removed. Pets and other records are kept.'):format(group.name,group.family),function()
+                for _,current in ipairs(F.SavedPetListGroups()) do
+                    if current.id==key and table.concat(current.keys,'\n')==signature then
+                        local ok,message=F.DeleteSavedPetLists(current.keys);F.Print(message);p:Refresh();result:SetText(message);return
+                    end
+                end
+                p:Refresh();result:SetText('Saved lists changed. Select the group again.')
+            end,p)
+            return
+        end
         p.confirmAll=nil;deleteAll:SetText('Delete all inactive lists')
         local signature=table.concat(group.keys,'\n')
         if p.confirm~=signature then p.confirm=signature;delete:SetText(('Confirm delete %d record(s)'):format(#group.keys));return end
@@ -374,6 +390,15 @@ function F.OpenPetLists()
     deleteAll:SetScript('OnClick',function()
         if InCombatLockdown() then F.Print('Delete lists after combat.');return end
         local keys=F.InactivePetListKeys();if #keys==0 then result:SetText('No inactive saved lists to delete.');return end
+        if F.ConfirmMenuAction and not F.MenuUsesClassicLook() then
+            local signature=table.concat(keys,'\n')
+            F.ConfirmMenuAction('Delete inactive pet lists',('Delete %d inactive saved food records? The current pet is protected. Other settings, observations and history are kept.'):format(#keys),function()
+                local current=F.InactivePetListKeys()
+                if table.concat(current,'\n')~=signature then p:Refresh();result:SetText('Saved lists changed. Review them again.');return end
+                local ok,message=F.DeleteSavedPetLists(current);F.Print(message);p:Refresh();result:SetText(message)
+            end,p)
+            return
+        end
         local signature=table.concat(keys,'\n');p.confirm=nil;delete:SetText('Delete selected lists')
         if p.confirmAll~=signature then p.confirmAll=signature;deleteAll:SetText(('Confirm delete %d inactive records'):format(#keys));return end
         local ok,message=F.DeleteSavedPetLists(keys);F.Print(message);p:Refresh();result:SetText(message)

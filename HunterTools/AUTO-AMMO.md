@@ -23,3 +23,6 @@ Click **Ammo switch message** to choose **Banner**, **Chat**, **Banner + chat**,
 ## Feeding keybind
 
 **HunterTools: Feed pet** is alongside the ammo binding under **Key Bindings > AddOns**. Feeding still obeys its normal combat and food eligibility restrictions.
+
+
+Automatic weapon-change ammo switching tolerates temporary slot settling with up to three equip attempts. Retries stop if the weapon, preference or character/ruleset changes, and defer during combat or cursor use. Duplicate events do not race an active attempt. A failed automatic switch reports the preferred ammo rather than guessing a level requirement.

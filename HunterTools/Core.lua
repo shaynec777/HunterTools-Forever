@@ -1,5 +1,5 @@
 local _, F = ...
-F.VERSION = "3.2.35"
+F.VERSION = "3.2.43"
 F.FEED_SPELL = 6991
 F.FEED_EFFECT = 1539
 
@@ -13,14 +13,7 @@ function F.Print(message)
 end
 
 function F.LoadSettings()
-    if type(HunterToolsDB) ~= "table" then
-        local function copy(value)
-            if type(value)~="table" then return value end
-            local result={}; for key,item in pairs(value) do result[key]=copy(item) end
-            return result
-        end
-        HunterToolsDB=type(FeedomaticTooDB)=="table" and copy(FeedomaticTooDB) or {}
-    end
+    if type(HunterToolsDB) ~= "table" then HunterToolsDB={} end
     F.db = F.BindCharacterSettings and F.BindCharacterSettings(HunterToolsDB) or HunterToolsDB
     if type(F.db.instanceChecks)~="table" then F.db.instanceChecks={} end
     for _,key in ipairs({"growl","pack"}) do
@@ -295,7 +288,7 @@ function F.ListCommand(text)
         end
         entries[id] = action == 'add' and true or nil
     else
-        F.Print('/fom ' .. list .. ' add|remove <item link or ID>, list, or clear')
+        F.Print('/ht ' .. list .. ' add|remove <item link or ID>, list, or clear')
         return true
     end
     F.bagsDirty = true;F.foodDirtyInventoryOnly=false

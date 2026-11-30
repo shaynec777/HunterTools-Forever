@@ -70,24 +70,24 @@ loader.scripts.OnEvent(loader,'ADDON_LOADED','test')
 local queryText,targetLookup
 F.OpenBeastSearch=function(text) queryText=text end
 F.OpenBeastDetail=function() targetLookup=true end
-SlashCmdList.FEEDOMATICTOO('beastdetail Vuldren Alpha');assert(queryText=='Vuldren Alpha')
-SlashCmdList.FEEDOMATICTOO(' BEASTDETAIL wolf ');assert(queryText=='wolf ')
-SlashCmdList.FEEDOMATICTOO('beastsearch');assert(queryText=='')
-SlashCmdList.FEEDOMATICTOO('beastdetail');assert(targetLookup)
-targetLookup=false;SlashCmdList.FEEDOMATICTOO('beastdetails');assert(targetLookup)
-SlashCmdList.FEEDOMATICTOO('beastdetails Vuldren');assert(queryText=='Vuldren')
+SlashCmdList.HUNTERTOOLSFOREVER('beastdetail Vuldren Alpha');assert(queryText=='Vuldren Alpha')
+SlashCmdList.HUNTERTOOLSFOREVER(' BEASTDETAIL wolf ');assert(queryText=='wolf ')
+SlashCmdList.HUNTERTOOLSFOREVER('beastsearch');assert(queryText=='')
+SlashCmdList.HUNTERTOOLSFOREVER('beastdetail');assert(targetLookup)
+targetLookup=false;SlashCmdList.HUNTERTOOLSFOREVER('beastdetails');assert(targetLookup)
+SlashCmdList.HUNTERTOOLSFOREVER('beastdetails Vuldren');assert(queryText=='Vuldren')
 print('PASS: next/previous pages and actual slash-command routing preserve targeted lookup')
 
 local watched,finderOpened
 F.WatchMob=function(name) watched=name end
 F.OpenMobFinder=function() finderOpened=true end
-SlashCmdList.FEEDOMATICTOO('mobfinder');assert(finderOpened)
-finderOpened=false;SlashCmdList.FEEDOMATICTOO(' MOBFINDER Wolf Alpha');assert(finderOpened and watched=='Wolf Alpha')
+SlashCmdList.HUNTERTOOLSFOREVER('mobfinder');assert(finderOpened)
+finderOpened=false;SlashCmdList.HUNTERTOOLSFOREVER(' MOBFINDER Wolf Alpha');assert(finderOpened and watched=='Wolf Alpha')
 print('PASS: Mob Finder slash-command routing')
 
 local playerWatch,playerOpened
 F.WatchPlayer=function(name) playerWatch=name end
 F.OpenPlayerFinder=function() playerOpened=true end
-SlashCmdList.FEEDOMATICTOO('playerfinder');assert(playerOpened)
-playerOpened=false;SlashCmdList.FEEDOMATICTOO(' PLAYERFINDER Leona Star');assert(playerOpened and playerWatch=='Leona Star')
+SlashCmdList.HUNTERTOOLSFOREVER('playerfinder');assert(playerOpened)
+playerOpened=false;SlashCmdList.HUNTERTOOLSFOREVER(' PLAYERFINDER Leona Star');assert(playerOpened and playerWatch=='Leona Star')
 print('PASS: Player Finder slash-command routing')

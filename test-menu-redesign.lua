@@ -26,6 +26,8 @@ function methods:SetChecked(v) self.checked=v end
 function methods:GetChecked() return self.checked end
 function methods:SetEnabled(v) self.enabled=v end
 function methods:SetScript(event,fn) self.scripts[event]=fn end
+function methods:GetScript(event) return self.scripts[event] end
+function methods:HookScript(event,fn) local old=self.scripts[event];self.scripts[event]=function(...) if old then old(...) end;fn(...) end end
 function methods:SetShown(v) self.shown=v end
 function methods:Show() self.shown=true end
 function methods:Hide() self.shown=false end
@@ -42,8 +44,9 @@ function methods:GetDisabledTexture() return self.disabled end
 function methods:SetBackdropColor(...) self.bg={...} end
 CreateFrame=widget;UIParent=widget('Frame');UIParent:SetSize(1280,720);UISpecialFrames={}
 local combat=false;InCombatLockdown=function() return combat end
-assert(loadfile('HunterTools/Core.lua'))('test',F);F.LoadSettings();F.Print=function() end;F.db.ammo={enabled=false,selected={},minimums={},minimum=100,minutes=5,mode='screen',sound=true}
+assert(loadfile('HunterTools/Core.lua'))('test',F);F.LoadSettings();F.db.classicMenuLook=true;F.Print=function() end;F.db.ammo={enabled=false,selected={},minimums={},minimum=100,minutes=5,mode='screen',sound=true}
 assert(loadfile('HunterTools/MenuStyle.lua'))('test',F)
+assert(loadfile('HunterTools/CommonControls.lua'))('test',F)
 UnitLevel=function() return 25 end;GetTime=function() return 100 end
 assert(loadfile('HunterTools/WeaponCompare.lua'))('test',F)
 assert(loadfile('HunterTools/WeaponCompareUI.lua'))('test',F)
@@ -101,5 +104,21 @@ F.OpenConfig();menu.checks.range:SetChecked(false);menu.checks.range.scripts.OnC
 UIParent:SetSize(800,600);F.FinishMenu(menu,760,668);assert(menu.scale<=1 and menu.scale>0)
 for _,child in ipairs({menu:GetChildren()}) do if child.template=='UIPanelCloseButton' then assert(not child.menuStyled) end end
 combat=true;menu:Hide();F.OpenConfig();assert(not menu.shown)
+-- Exercise actual food/ammo bindings in native mode, not just the helper in isolation.
+combat=false;F.SetClassicMenuLook(false);F.OpenFoodList()
+local function choose(title,value)
+ local owner
+ for _,w in ipairs(all) do if w.menuChoice and w.menuChoice.title==title then owner=w end end
+ assert(owner,'Missing choice '..title);owner.scripts.OnClick(owner)
+ local popup=F.menuChoicePopup;assert(popup.shown and popup.spec.title==title)
+ for _,row in ipairs(popup.rows) do if row.value==value then row.scripts.OnClick(row);return end end
+ error('Missing value')
+end
+choose('Food item level','high');assert(F.db.foodOrder=='high')
+choose('Text reminders','both');assert(F.db.textReminder=='both')
+choose('Food rule list','whitelist');assert(food.editList=='whitelist')
+choose('Feeder text','off');assert(F.db.feederTextMode=='off')
+F.OpenAmmoSettings();choose('Reminder destination','both');assert(F.db.ammo.mode=='both')
+assert(food.search and food.rows[1].parent==food.catalogList)
 print('PASS: shared theme, six tool cards, navigation, translucent panels, food/ammo tabs, search/list edits, saved controls, small-screen scale and combat guard')
 return {F=F,widgets=all}

@@ -140,11 +140,12 @@ function F.OpenRangedWeapons(minLevel,maxLevel)
         local function button(label,x,y,width,fn)
             local b=CreateFrame('Button',nil,p,'UIPanelButtonTemplate');b:SetSize(width,25);b:SetPoint('TOPLEFT',x,y);b:SetText(label);b:SetScript('OnClick',fn);return b
         end
+        p.filterButtons={}
         for i,spec in ipairs({{'All','all'},{'Guns','guns'},{'Bows','bows'},{'Crossbows','crossbows'}}) do
-            local key=spec[2];button(spec[1],22+(i-1)*101,-78,96,function() p.kind=key;p.offset=0;p:Refresh() end)
+            local key=spec[2];local b=button(spec[1],22+(i-1)*101,-78,96,function() p.kind=key;p.offset=0;p:Refresh() end);p.filterButtons[#p.filterButtons+1]={b,'kind',key}
         end
         for i,spec in ipairs({{'All sources','all'},{'Crafted','crafted'},{'Instances','instance'},{'Vendors','vendor'},{'Reputation','reputation'},{'PvP','pvp'}}) do
-            local key=spec[2];button(spec[1],22+(i-1)*116,-109,110,function() p.source=key;p.offset=0;p:Refresh() end)
+            local key=spec[2];local b=button(spec[1],22+(i-1)*116,-109,110,function() p.source=key;p.offset=0;p:Refresh() end);p.filterButtons[#p.filterButtons+1]={b,'source',key}
         end
         p.search=CreateFrame('EditBox',nil,p,'InputBoxTemplate');p.search:SetSize(270,24);p.search:SetPoint('TOPLEFT',438,-80);p.search:SetAutoFocus(false)
         p.search:SetScript('OnTextChanged',function() p.offset=0;p:Refresh() end)
@@ -202,6 +203,9 @@ function F.OpenRangedWeapons(minLevel,maxLevel)
             self.detail:SetHeight(self.detail:GetStringHeight()+8);body:SetHeight(math.max(320,self.detail:GetHeight()))
         end
         function p:Refresh()
+            for _,spec in ipairs(self.filterButtons) do
+                local b=spec[1];if self[spec[2]]==spec[3] then b:LockHighlight() else b:UnlockHighlight() end
+            end
             if not F.db then return end
             local faction=self.levelFiltered and UnitFactionGroup and UnitFactionGroup('player') or nil
             self.items=F.FilterRangedWeapons(self.kind,self.source,self.search:GetText(),self.minLevel,self.maxLevel,faction)

@@ -2,73 +2,123 @@
 
 ![HunterTools Forever jackknife logo](https://raw.githubusercontent.com/shaynec777/HunterTools-Forever/main/artwork/HunterToolsLogo.png)
 
-FeedomaticToo has morphed into HunterTools Forever due to the many great suggestions we've received!
+HunterTools Forever keeps growing thanks to the many great suggestions we've received! Enable the tools you want for feeding, pet care, ammunition, training and exploring World of Warcraft Forever.
 
-HunterTools Forever brings pet feeding, ammunition reminders and upgrades, dungeon checks, pet information, target range, and an ability browser together for World of Warcraft Forever. All tools can be individually enabled or disabled.
+## New features and changes
 
-## Ranged weapons and performance improvements in 3.2.9
+### 3.2.43 — menus, minimap and reliability
 
-Browse crafted, instance-drop and vendor ranged weapons with colored source labels, stats, seller/boss locations and purchase requirements. Suggested automatically selects your equipped weapon type; a level box filters usable levels, and Full list restores the selected category. Compare base damage and experimental Auto Shot estimates with equipped gear. Separate Forever and Era data; no Questie dependency.
+- **Choose your menus:** native WoW menus are the default; check **Classic menu look (HunterTools)** on the main page to keep the original green look.
+- **Optional minimap launcher:** a compact, frameless logo opens the main menu. Choose Square or Round in the inline dropdown and left-drag it around the minimap. Your visibility, shape and position are saved; a new launcher starts hidden. Placement follows the same minimap rim as standard addon buttons.
+- **Clearer choices and safer cleanup:** native menus offer explicit choices for food rules, reminder destinations and finder filters. Select a finder watch before Remove. Saved pet food-list deletion names what will be removed and protects the active pet.
+- **Fixes:** restore native artwork when switching back from green menus, keep finder actions in the correct character/ruleset, and handle temporary ammo-slot changes more reliably when equipping remembered ammunition.
+- **Simpler installation:** the ZIP contains the HunterTools folder only. The old compatibility loader is no longer required; existing HunterTools settings and feeding keybinds are retained.
 
-## New in this update — 3.2.9
+### 3.2.35 — ammo switching and pet-window size
 
-- Find ammo sellers for your equipped weapon, level and faction without another addon.
-- Use **Nearest vendor for my level** in the Ammo config header to locate a seller of the best ordinary ammo tier you can use.
-- Click **Mark nearby ammo seller** in chat reminders to mark a local seller, or the nearest known suitable seller on the same continent.
-- Compact world-map and minimap markers clear when you speak to the selected NPC. Known shop names appear on map labels and minimap tooltips.
-- Locally observed shop stock updates the bundled reference. Distances are straight-line estimates, not travel routes.
+Save separate ammo choices for guns, bows and crossbows, equip the remembered choice after a weapon change outside combat, and cycle saved choices with a combat-capable keybind or optional Ammo button. Choose Banner, Chat, Both or Off messages. Pet Details can be scaled from 50% to 200%.
 
-## Bug fixes
+### 3.2.29 — pet information and Forever rulesets
 
-- Clearer category/page headings and specific enable labels make settings easier to locate. Existing character preferences are retained.
+Improved pet-tooltip health/focus, added pet experience, separated character records by Forever ruleset, improved combat range checks and reduced repeated feeding/animal-detail work. Optional measured target distance stays off by default and falls back to estimates when unavailable.
 
+### 3.2.18 — ammo vendors and trainers
 
-## Tools and controls
+Added hunter/pet trainer finders, clearer Finders navigation and red map/minimap marking controls. Ammo vendors include restocking choices and locally observed shop stock.
 
-- **Food:** one-click feeding or your Feed Pet keybinding, per-pet allowed/blocked lists, food protection, hunger sounds/text reminders and supply warnings. Food catalog and Feeding & alerts have separate tabs.
-- **Ammunition:** track selected ammo types with individual minimums. Configure stock alerts separately from upgrade advice and its notification interval/channel. Engineered ammo is optional. Counts exclude banks and wait through inventory loading.
-- **Range and animals:** movable target window with distance estimates, plus independent mouseover and range-target animal fields. Show roles, abilities/learned ranks, diet and matching bag-food quantities. A family does not guarantee tameability.
-- **Pet status:** movable own-pet window and own-pet mouseover tips, independently selected details, position locking and reset. Independent low-health and death warnings include a persistent native visual when health is restricted. Restricted-health low warnings cannot trigger sound/chat or timed repeats; death alerts work separately.
-- **Beast details (all classes):** `/ht beastdetails` shows a targeted wild beast with a search box, or opens standalone name search without a suitable target. `/ht beastdetails <name>` searches directly. Enable the addon for each character. Unknown Beast Lore data stays unknown; non-hunters have no hunter learned-rank labels.
-- **Pet abilities:** `/ht abilities` shows learned/next ranks and teaching animals with levels/zones. Wowhead opens a selected URL: press Ctrl+C, then paste it into a browser. Show pet pictures can be turned off; first-time creature models can load slowly.
-- **Aspects and tracking:** `/ht aspects` and `/ht tracking` configure separate movable buttons and optional missing-aspect/tracking dialogs. Tracking includes learned profession abilities.
-- **Dungeon checks:** offer to disable Growl autocast and replace your own Aspect of the Pack with another learned aspect on entry. Changes require your click and wait until combat ends.
-- **Experimental weapon comparisons and scope previews:** `/ht weapons` enables/disables tooltip estimates and selects the candidate scope preview. Settings are saved per character.
+## All features
 
-Use `/ht` or `/huntertools` for the tool menu; `/ht tracking` (tracking chooser/button), `/ht aspects` (aspect chooser/button), `/ht petalerts` (health/death warnings), `/ht petalertdebug` (health diagnostics), `/ht beasts` (collection journal), `/ht hungerdebug` (alert diagnostics), `/ht foods`, `/ht ammo`, `/ht abilities`, `/ht weapons`, and `/ht petsettings` open their respective controls. `/fom` and `/feedomatictoo` remain aliases. Right-click the feeder or pet-status window for the tool menu. Feeding always requires a click or keypress. Move unlocked windows and buttons with Shift + left-drag outside combat.
+### Food and pet care
 
-## Experimental ranged comparison formula
+- **Pet feeding:** feed eligible bag food with one click or the Feed pet keybind.
+- **Food catalog and per-pet rules:** search food, choose low/high item-level order, and maintain allowed/blocked lists for each pet name and family.
+- **Food protection:** protect active-quest food and recognized special/buff food, with your own rules for anything the reference misses.
+- **Hunger reminders:** choose pet-family sounds, text destination and reminder interval, or mute the parts you do not want.
+- **Food supply warnings:** show the usable food count on the feeder and warn when supplies reach your chosen minimum.
+- **Saved pet food lists:** review and remove inactive food rules without deleting pets or the active pet's protected lists.
+- **Pet Details and mouseover:** choose health, focus, experience, happiness, loyalty, training, abilities, diet, food and last-feed details independently for the movable window and own-pet tooltip.
+- **Pet health/death alerts:** configure low-health and dead-pet warnings, thresholds, available sound/text outputs and repeat timing.
 
-Estimates assume stationary Auto Shot; firing requires standing still for 0.5 seconds.
+### Beasts and pet training
+
+- **Wild-beast tooltips:** show known family, role, diet, tameability and ability/learned-rank information where available.
+- **Beast details and search:** inspect your targeted beast or search by name, including on non-hunter characters.
+- **Beast collection journal:** optionally record local sightings and fresh tames as you play, then copy/export the journal to help fill reference gaps.
+- **Pet ability browser:** see cached learned ranks, the next rank needed and teaching animals with levels and locations, optional pictures and copyable Wowhead links.
+
+### Ammunition, vendors and weapons
+
+- **Ammo stock reminders:** monitor selected ammunition with individual minimums and separate alert timing/output controls.
+- **Ammo upgrade advice:** compare usable stocked ammo, optionally include engineered ammo, flag lower-damage options red **[Obsolete]**, and warn about depleted equipped ammo.
+- **Preferred ammo and combat cycling:** remember ammo per ranged weapon type, switch it after weapon changes outside combat, or cycle saved choices with a protected click/keybind.
+- **Ammo vendor finder:** find suitable sellers for your weapon, level and faction, including restocking choices, observed stock and map/minimap destinations.
+- **Hunter and pet trainers:** browse known trainers by type and zone and mark a destination on the world map and minimap.
+- **Ranged weapon catalog:** browse crafted, instance, vendor, reputation and PvP weapons with stats, requirements, source locations and level/type filters; Suggested highlights the highest listed base-DPS option for your equipped type.
+- **Experimental weapon comparisons and scope previews:** compare estimated character Auto Shot damage with your equipped weapon and preview supported damage scopes.
+
+### Aspects, tracking, range and finding
+
+- **Aspect button and reminders:** choose a learned aspect from a movable button and optionally show a chooser when you have no aspect.
+- **Tracking button and reminders:** choose learned creature or profession tracking and optionally prompt when nothing is tracked.
+- **Target range window:** show Too close/In range/Too far checks and available distance estimates, with optional measured distance and independently selected animal details.
+- **Mend Pet range warning:** make it clear when your pet is too far away to mend.
+- **Dungeon checks:** offer to disable Growl autocast and replace your own Aspect of the Pack with another learned aspect when entering an instance.
+- **Mob Finder:** watch mob names/IDs and use available detection, target prompts, direction and map/minimap cues to help find them.
+- **Player Finder:** watch player names with optional partial matching and private detection/target prompts.
+- **Menu appearance and minimap access:** choose native or original green menus, independently show/hide the launcher, and select its Square/Round icon shape.
+
+## Setup and controls
+
+Use **/ht** or **/huntertools** for the main menu. Right-clicking the feeder or pet-status window also opens it. Settings save immediately, and the main menu shows your installed version.
+
+Useful shortcuts: **/ht foods**, **/ht ammo**, **/ht abilities**, **/ht beasts** (collection journal), **/ht beastdetails [name]**, **/ht weaponlist**, **/ht weapons** (Experimental comparisons), **/ht petsettings**, **/ht petalerts**, **/ht aspects**, **/ht tracking**, **/ht trainers**, **/ht ammovendors**, **/ht mobfinder** and **/ht playerfinder**.
+
+Feeding requires a click or keypress. Move unlocked gameplay windows/buttons with **Shift + left-drag** outside combat; the minimap launcher uses **ordinary left-drag** (Shift also works). Combat-sensitive choices and automatic ammo changes wait until combat ends. Dungeon changes require your click.
+
+### Set up ammo switching
+
+1. Open **/ht → Ammunition & weapons → Ammo switching**.
+2. Equip a gun and the bullets you want, then click **Remember equipped ammo**. Repeat for your bow and crossbow with the arrows you prefer.
+3. Enable **Equip preferred ammo when weapon changes**.
+4. For combat cycling, assign **HunterTools: Cycle ammo** under **Key Bindings → AddOns**. It cycles configured Gun → Bow → Crossbow choices, skipping unsaved types, and changes ammo rather than weapons.
+5. Choose your message destination and turn off **Show ammo button** for keybind-only use. **HunterTools: Feed pet** is in the same keybinding category.
+
+The client can reject missing, locked, incompatible or level-restricted ammo. A successful-equip message appears after the ammo slot confirms the item. [Full ammo switching guide](https://github.com/shaynec777/HunterTools-Forever/blob/main/HunterTools/AUTO-AMMO.md).
+
+### Pet information and reference data
+
+Open **Beast Training** to seed or refresh learned ranks. Learned/missing labels use cached information; incomplete scans affect confidence. Optional pet pictures can load slowly the first time. Wowhead buttons open a copy dialog: press Ctrl+C and paste the address into your browser.
+
+The **Beast journal** saves locally per character/ruleset; it does not upload automatically. Unknown details remain unknown. Pet roles, diets and teaching sources combine Petopia Forever, labeled community reports, local observations, Wowhead Forever and a Classic fallback. Live Beast Lore takes priority; a family alone does not guarantee tameability. Please share useful journal exports or corrections when you find gaps.
+
+Food counts include eligible carried bags/pouches, not bank stock, and wait while inventory data loads. Buff-food recognition uses English Well Fed tooltip text; manually block special foods it misses. Vendor/trainer distances are straight-line estimates, not travel routes. Marks can be cleared manually and selected destinations clear when you speak to the NPC.
+
+Forever can restrict health values. Native pet resource displays remain usable where supported, but restricted-health low warnings cannot trigger sound/chat or timed repeats; death warnings work separately. Choose the outputs you want in Pet health/death alerts.
+
+Character-related records and preferred ammo stay separate by Forever ruleset. General menu/alert preferences can be shared. Preserved legacy records are not guessed into a different ruleset.
+
+### Experimental ranged comparison formula
 
 **Character Auto Shot DPS = ((estimated minimum shot damage + estimated maximum shot damage) / 2) / effective shot interval in seconds.**
 
-For example, `(17.9 + 24.9) / 2 / 2.03` is approximately **10.5 character Auto Shot DPS**. The weapon's own listed DPS uses base weapon damage and base speed. Our estimate includes your character's ranged attack power, ammo, scope and retained live damage/attack-speed bonuses, so it can be higher than the weapon's listed DPS.
+For example, `(17.9 + 24.9) / 2 / 2.03` is about **10.5 character Auto Shot DPS**. A weapon's listed DPS uses its base damage and speed; the character estimate also includes ranged attack power, ammo, scope and retained live bonuses.
 
-Candidate weapons start from your live equipped damage range and add the weapon-stat, attack-power, speed, ammo and scope differences. Current buffs are already in the baseline and are not added again. Scope previews replace the candidate scope; your equipped reference keeps its actual scope. See WEAPON-COMPARISONS.md in the source repository for the exact calculation.
+Candidate estimates start from your live equipped damage and apply weapon/stat, speed, ammo and scope differences; current buffs are not added twice. Scope previews replace the candidate scope while your equipped reference keeps its actual scope. Estimates assume stationary Auto Shot, including its 0.5-second standing requirement.
 
-**Ranged weapon comparisons and scope previews are Experimental.** They estimate Auto Shot throughput before armor, misses and critical hits, rather than total hunter DPS. Special-shot rotations, pet damage, procs, conditional effects, stat-percent multipliers and weapon-specific talent changes are not simulated. Unsupported stat changes are flagged. Scope eligibility uses known character levels plus a Classic minimum weapon-item-level rule; actual application still needs verification in Forever. Unknown scope enchants can make an estimate unavailable. English weapon tooltips are currently required.
+**Ranged weapon comparisons and scope previews are Experimental.** They estimate throughput before armor, misses and crit, rather than total hunter DPS. Rotations, pet damage, procs, conditional effects, stat-percent multipliers and weapon-specific talent changes are not simulated. Unsupported changes are flagged. Scope weapon-item-level rules use a Classic baseline and need verification in Forever; unknown enchants can make estimates unavailable. English weapon tooltips are required. [Exact calculation and limits](https://github.com/shaynec777/HunterTools-Forever/blob/main/WEAPON-COMPARISONS.md).
 
-## Installation and updating
+### Installation and feedback
 
-Extract both folders in the release ZIP into Interface/AddOns, replacing the existing addon files, then restart WoW to load the new modules and logo. HunterTools Forever is the addon; FeedomaticToo is a settings-only compatibility loader. Enable both entries for the first migration and keep the compatibility folder until your characters have migrated. Existing per-character settings, food lists and positions are retained. Back up settings before manual installation.
+Extract **HunterTools** into your Forever client's **Interface/AddOns** folder, replacing existing addon files, then reload or restart WoW. Existing HunterTools settings are retained. Back up settings before manual installation.
 
-Open Beast Training to seed or refresh learned ranks. Learned and missing labels reflect cached information; incomplete scans or filters can affect confidence. Reference coverage includes 32 abilities / 152 ranks and 297 Classic teaching creatures. Partial Wowhead Forever data supplements creature identities and family diets but does not verify all teaching ranks or locations.
-
-## Beta data and testing
-
-Pet roles, diets and teaching sources combine Petopia Forever, labeled community reports, local observations, Wowhead Forever and a Classic fallback. Live Beast Lore takes priority. The new collection journal still needs broader in-game testing. Unknown details remain unknown; we plan to verify and refine the database after Forever leaves beta.
-
-The menus, animal tooltip changes, ability browser/copy links, ammo recommendations/notifications and depleted-stock behavior have in-game feedback plus automated regression coverage. One equipped-weapon estimate matched the character sheet; candidate weapon and scope effects still need broader testing and remain Experimental. The aspect button, enlarged pet-healing range warning, native low-health banner and its out-of-range wording were confirmed in-game. Learned-rank mouseover updates after a new tame were also confirmed. Tracking button/no-tracking dialog behavior and logout/login without errors were confirmed; the latest compact/movable dialog layout and Shift-drag refinements have automated regression coverage and still need broader in-game feedback. Combat aspect switching, intentional-cancellation handling, the instance Pack replacement chooser and some Beast Lore paths still need broader checks.
-
-If a feature doesn't work, please leave a comment describing what happened, which feature you were using, and any error message so we can investigate.
+If a feature doesn't work, please leave a comment describing what happened, which feature you were using, and any error message so we can investigate. Reference coverage and some candidate-weapon, scope, Beast Lore and combat interactions still need broader in-game feedback.
 
 ## Credits and sources
 
-Original feeding engine: FeedPetForever by Gideon (MIT licensed). Adaptation and enhancements: OpenAI Codex, directed and tested by the user. Original Feed-O-Matic concept: Gazmik Fizzwidget. Original notices are retained; no affiliation or endorsement is implied. Blizzard client portraits, textures and sounds are referenced rather than bundled. The jackknife logo is original AI-generated project artwork, directed and approved by the user.
+Original feeding engine: **FeedPetForever by Gideon** (MIT licensed). Adaptation and enhancements: **OpenAI Codex**, directed and tested by the user. Original Feed-O-Matic concept: **Gazmik Fizzwidget**. Original notices are retained; no affiliation or endorsement is implied. Blizzard client portraits, textures and sounds are referenced rather than bundled. The jackknife logo is original AI-generated project artwork, directed and approved by the user.
 
-Food and partial Forever reference: Wowhead Forever. Beast/family data: [Petopia Forever](https://www.wow-petopia.com/forever/) and xWillawisp's linked community taming sheet. Classic ability/diet baseline: [Petopia Classic](https://www.wow-petopia.com/classic/abilities.php). See PET-DATA-SOURCES.md and WEAPON-COMPARISONS.md for scope, formula sources and limitations. Buff-food detection recognizes English Well Fed tooltip text; manually block any special foods it misses.
+Food and partial Forever reference: Wowhead Forever. Beast/family data: [Petopia Forever](https://www.wow-petopia.com/forever/) and xWillawisp's linked community taming sheet. Classic ability/diet baseline: [Petopia Classic](https://www.wow-petopia.com/classic/abilities.php). [Data sources and limitations](https://github.com/shaynec777/HunterTools-Forever/blob/main/PET-DATA-SOURCES.md).
 
-Thanks to Raytchel Bates and Vanauge Imnewtorp for their suggestions!
+Thanks to **Raytchel Bates** and **Vanauge Imnewtorp** for their suggestions!
 
 Thanks to [**AalSupes**](https://www.curseforge.com/members/aalsupes) and [**BluBuryPi**](https://www.curseforge.com/members/bluburypi) for their help testing and improving HunterTools.
