@@ -1,5 +1,5 @@
 local _, F = ...
-F.VERSION = "3.2.45"
+F.VERSION = "3.2.49"
 F.FEED_SPELL = 6991
 F.FEED_EFFECT = 1539
 
@@ -13,8 +13,8 @@ function F.Print(message)
 end
 
 function F.LoadSettings()
-    if type(HunterToolsDB) ~= "table" then HunterToolsDB={} end
-    F.db = F.BindCharacterSettings and F.BindCharacterSettings(HunterToolsDB) or HunterToolsDB
+    local profile = F.LoadAccountProfile()
+    F.db = F.BindCharacterSettings and F.BindCharacterSettings(profile) or profile
     if type(F.db.instanceChecks)~="table" then F.db.instanceChecks={} end
     for _,key in ipairs({"growl","pack"}) do
         if type(F.db.instanceChecks[key])~="boolean" then F.db.instanceChecks[key]=true end

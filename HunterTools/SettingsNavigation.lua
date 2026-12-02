@@ -64,6 +64,12 @@ local function build()
     local close=CreateFrame('Button',nil,p,'UIPanelCloseButton');close:SetPoint('TOPRIGHT',-4,-4)
     F.MenuText(p,'HunterTools Forever',26,-24,500,'GameFontNormalLarge')
     p.versionLabel=F.MenuText(p,'',790,-26,200)
+    if ToolsAltDeletion then
+        local deleteAll=CreateFrame('Button',nil,p,'UIPanelButtonTemplate')
+        deleteAll:SetSize(158,24);deleteAll:SetPoint('TOPLEFT',610,-19)
+        deleteAll:SetText('Delete from all Tools')
+        deleteAll:SetScript('OnClick',function(self) ToolsAltDeletion.Open(self) end)
+    end
     p.path=F.MenuText(p,'',268,-65,730,'GameFontNormalLarge')
     local divider=F.MenuSection(p,248,-58,1,694)
     p.body=CreateFrame('Frame',nil,p);p.body:SetPoint('TOPLEFT',260,-118);p.body:SetSize(758,634)

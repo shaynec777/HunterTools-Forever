@@ -1,9 +1,11 @@
 ## Interface: 16001
 ## Title: HunterTools Forever
 ## Author: Gideon (original engine); OpenAI Codex (adaptation and enhancements)
-## Version: 3.2.45
+## Version: 3.2.49
 ## Notes: Hunter tools, each individually enabled or disabled: feeding, ammo, range, pet status and animal tooltips.
+## SavedVariables: HunterToolsAccountDB
 ## SavedVariablesPerCharacter: HunterToolsDB
+AccountProfiles.lua
 Core.lua
 CharacterContext.lua
 Performance.lua
@@ -54,3 +56,4 @@ PlayerFinder.lua
 TooltipSettings.lua
 SettingsNavigation.lua
 HunterTools.lua
+SuiteAltDeletion.lua
