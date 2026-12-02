@@ -43,9 +43,9 @@ local function widget()
 end
 CreateFrame=widget;UIParent={}
 F.UpdateRangeWindow();local p=F.rangeWindow
-assert(p.petHeal.shown and p.petHeal.text:find('too far',1,true) and p.height==116 and p.targetName.text=='No target')
+assert(p.petHeal.shown and p.petHeal.text:find('too far',1,true) and p.height>=-p.petHeal.point[3]+14+12 and p.targetName.text=='No target')
 F.TargetPetDetails=function() return 'Animal details' end
-target=true;F.UpdateRangeWindow();assert(p.petDetails.point[3]==-118 and p.height==146 and p.alpha==1)
-ranged=true;F.UpdateRangeWindow();assert(not p.petHeal.shown and p.height==124 and p.alpha==0.65)
-F.TargetPetDetails=nil;pet=false;F.UpdateRangeWindow();assert(p.height==94 and not p.petHeal.shown)
+target=true;F.UpdateRangeWindow();local withHeal=p.height;assert(p.petDetails.point[3]<p.petHeal.point[3] and p.height>=-p.petDetails.point[3]+14+12 and p.alpha==1)
+ranged=true;F.UpdateRangeWindow();local withDetails=p.height;assert(not p.petHeal.shown and p.height<withHeal and p.height>=-p.petDetails.point[3]+14+12 and p.alpha==0.65)
+F.TargetPetDetails=nil;pet=false;F.UpdateRangeWindow();assert(p.height<withDetails and not p.petHeal.shown)
 print('PASS: highest learned Mend Pet rank, native range, combat/public/secret results, absent/dead pets, unlearned spell, toggle, no-target warning and nonoverlapping window layout')

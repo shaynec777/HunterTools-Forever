@@ -30,6 +30,32 @@ function F.AnimalSettings()
     end
     return s
 end
+F.rangeAnimalFields={{'family','Family'},{'level','Level'},{'tameability','Tameability'},
+    {'location','Location'},{'role','Role'},{'abilities','Abilities'},{'learned','Learned / missing rank labels'},
+    {'familyTraining','Family training options'},{'diet','Diet'},{'food','Bag food counts'},
+    {'abilityReference','Ability reference'},{'dietReference','Diet reference'},
+    {'beastReference','Beast reference'},{'baseline','Classic baseline notice'}}
+function F.RangeAnimalSettings()
+    local old=F.AnimalSettings().target
+    if type(old.linesV1)~='table' then old.linesV1={} end
+    local lines=old.linesV1
+    local defaults={family=old.info,level=old.info,tameability=old.info,
+        location=old.info and old.location~=false,role=old.role,abilities=old.abilities,
+        learned=old.abilities and old.learned~=false,familyTraining=old.abilities and old.familyTraining~=false,
+        diet=old.diet,food=old.food,abilityReference=old.abilities and old.abilityReference~=false,
+        dietReference=(old.diet or old.food) and old.dietReference~=false,
+        beastReference=old.info and old.beastReference~=false,
+        baseline=(old.abilities or old.diet or old.food) and old.baseline~=false}
+    for _,field in ipairs(F.rangeAnimalFields) do local key=field[1];if type(lines[key])~='boolean' then lines[key]=defaults[key]==true end end
+    return lines
+end
+function F.SetRangeAnimalGroup(key,value)
+    local old=F.AnimalSettings().target;old[key]=value==true
+    if type(old.linesV1)~='table' then return end
+    local groups={info={'family','level','tameability','location','beastReference'},role={'role'},
+        abilities={'abilities','learned','familyTraining','abilityReference'},diet={'diet','dietReference'},food={'food'}}
+    for _,line in ipairs(groups[key] or {}) do old.linesV1[line]=value==true end
+end
 -- Traditional Classic roles; not a claim about Forever's modified family stats.
 local roles={Bat='Offensive',Bear='Defensive',Boar='Defensive',Cat='Offensive',
     ['Carrion Bird']='General (balanced)',Crab='Defensive',Crocolisk='Defensive',
@@ -123,6 +149,7 @@ function F.AnimalDetails(unit,s)
     if not s.enabled then return nil end
     local any=false;for _,field in ipairs(F.animalFields) do if s[field[1]] then any=true end end
     if s.location==true then any=true end
+    if s.independentLines then for _,field in ipairs(F.rangeAnimalFields) do if s[field[1]] then any=true end end end
     if not any or InCombatLockdown() then return nil end
     if not query(UnitExists,unit) then return nil end
     local family=query(UnitCreatureFamily,unit)
@@ -147,7 +174,11 @@ function F.AnimalDetails(unit,s)
     local lines={}
     local level=query(UnitLevel,unit)
     if type(level)~='number' or level<1 then level=forever and forever.minLevel end
-    if s.info then
+    if s.independentLines then
+        if s.family then lines[#lines+1]='Family: '..family end
+        if s.level then lines[#lines+1]='Level: '..(type(level)=='number' and level>0 and tostring(level) or 'Unknown') end
+        if s.tameability then lines[#lines+1]='Tameability: '..(F.TameabilityText and F.TameabilityText(record) or record and record.tameable==true and 'Tameable (reference)' or record and record.tameable==false and 'Not tameable (reference)' or 'Unconfirmed') end
+    elseif s.info then
         lines[#lines+1]=family..(type(level)=='number' and level>0 and (' - level '..level) or '')
             ..(F.TameabilityText and (' ('..F.TameabilityText(record)..')') or record and record.tameable==true and ' (tameable: '..(record.sources and record.sources.tameable or 'Wowhead Forever')..')'
                 or record and record.tameable==false and ' (reference: not tameable)' or ' (tameability unconfirmed)')
@@ -159,8 +190,8 @@ function F.AnimalDetails(unit,s)
     local baseline=false
     if not abilities and record then
         abilities=record.abilities
-        if abilities and record.sources and s.abilities and s.abilityReference~=false then lines[#lines+1]='Ability reference: '..record.sources.abilities..'.' end
-        baseline=(not record.sources and not forever) and s.abilities and abilities~=nil
+        if abilities and record.sources and (s.abilities or s.independentLines and s.abilityReference) and s.abilityReference~=false then lines[#lines+1]='Ability reference: '..record.sources.abilities..'.' end
+        baseline=(not record.sources and not forever) and (s.abilities or s.independentLines and s.baseline) and abilities~=nil
     end
     local wowheadDiet=false
     local dietSource
@@ -168,7 +199,7 @@ function F.AnimalDetails(unit,s)
     if not diet and F.BeastDiet then diet,dietSource=F.BeastDiet(family) end
     if not diet and forever then diet=forever.diet;wowheadDiet=diet~=nil end
     if not diet and F.foreverPetFamilyDiets then diet=F.foreverPetFamilyDiets[family];wowheadDiet=diet~=nil end
-    if not diet and F.petFamilyDiets then diet=F.petFamilyDiets[family];baseline=baseline or ((s.diet or s.food) and diet~=nil) end
+    if not diet and F.petFamilyDiets then diet=F.petFamilyDiets[family];baseline=baseline or ((s.diet or s.food or s.independentLines and s.baseline) and diet~=nil) end
     if abilities and F.MarkTargetAbilities and s.abilities and s.learned~=false then abilities=F.MarkTargetAbilities(abilities) end
     if s.abilities then lines[#lines+1]='Abilities: '..(abilities or 'no database record; inspect with Beast Lore.') end
     local familyInfo=F.petopiaForeverFamilies and F.petopiaForeverFamilies[family]
@@ -177,14 +208,29 @@ function F.AnimalDetails(unit,s)
     end
     if s.diet then lines[#lines+1]='Eats: '..(diet or 'not revealed; inspect with Beast Lore.') end
     if s.food then lines[#lines+1]='In bags: '..F.AnimalFoodCounts(diet,level) end
-    if s.dietReference~=false and wowheadDiet and (s.diet or s.food) then lines[#lines+1]='Diet reference: Wowhead Forever.' end
-    if s.dietReference~=false and dietSource and (s.diet or s.food) then lines[#lines+1]='Diet reference: '..dietSource..'.' end
+    if s.dietReference~=false and wowheadDiet and (s.diet or s.food or s.independentLines and s.dietReference) then lines[#lines+1]='Diet reference: Wowhead Forever.' end
+    if s.dietReference~=false and dietSource and (s.diet or s.food or s.independentLines and s.dietReference) then lines[#lines+1]='Diet reference: '..dietSource..'.' end
     if s.beastReference~=false and record and record.sources and (s.beastReference==true or s.info) then lines[#lines+1]='Beast reference: '..(record.sources.name or record.sources.family or 'Unknown')..'.' end
     if s.baseline~=false and baseline then lines[#lines+1]='Classic baseline - Forever may differ.' end
     return #lines>0 and table.concat(lines,'\n') or nil
 end
 function F.TargetPetDetails()
-    return F.AnimalDetails('target',F.AnimalSettings().target)
+    local fields=F.AnimalSettings().target
+    if not fields.enabled then return end
+    if type(fields.linesV1)=='table' then
+        local view={enabled=true,independentLines=true,info=false}
+        local lines=F.RangeAnimalSettings()
+        for _,field in ipairs(F.rangeAnimalFields) do view[field[1]]=lines[field[1]] end
+        return F.AnimalDetails('target',view)
+    end
+    local any=false;for _,field in ipairs(F.animalFields) do if fields[field[1]] then any=true end end
+    if not any then return end
+    -- Range-target controls are grouped. Tooltip-only leaf preferences must not
+    -- leak location/reference/training lines through an unchecked parent group.
+    local view={};for key,value in pairs(fields) do view[key]=value end
+    if not view.info then view.location=false;view.beastReference=false end
+    if not view.abilities then view.familyTraining=false;view.abilityReference=false;view.learned=false end
+    return F.AnimalDetails('target',view)
 end
 -- Tooltip-only colors: keep the underlying detail text usable by other views.
 local function petTipLine(tooltip,label,value)

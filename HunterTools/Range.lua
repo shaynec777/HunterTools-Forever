@@ -5,12 +5,24 @@ function F.RangeSettings()
     local s=F.db.range
     if type(s.measuredDistance)~='boolean' then s.measuredDistance=false end
     if type(s.enabled)~='boolean' then s.enabled=true end
+    if type(s.rangeOnly)~='boolean' then s.rangeOnly=false end
+    for _,key in ipairs({'showTargetName','showPortrait','showStatus','showDistance'}) do if type(s[key])~='boolean' then s[key]=true end end
     for _,key in ipairs({'showPetAbilities','showPetDiet'}) do if type(s[key])~='boolean' then s[key]=true end end
     if type(s.showPetHealRange)~='boolean' then s.showPetHealRange=true end
     for key,default in pairs({x=0,y=-230}) do
         if type(s[key])~='number' or s[key]~=s[key] or math.abs(s[key])>10000 then s[key]=default end
     end
     return s
+end
+function F.SetRangeOnly(value)
+    if InCombatLockdown() then return false end
+    F.RangeSettings().rangeOnly=value==true
+    F.targetRangeDetailsCache=nil
+    if F.rangeDetailsPanel then F.rangeDetailsPanel.only:SetChecked(F.RangeSettings().rangeOnly) end
+    if F.rangeSettingsPanel and F.rangeSettingsPanel.checks.rangeOnly then F.rangeSettingsPanel.checks.rangeOnly:SetChecked(F.RangeSettings().rangeOnly) end
+    if F.animalSettingsPanel and F.animalSettingsPanel.rangeOnly then F.animalSettingsPanel.rangeOnly:SetChecked(F.RangeSettings().rangeOnly) end
+    F.UpdateRangeWindow()
+    return true
 end
 -- No timing clock, protected-call wrapper or per-call labels while profiling is off.
 local function timed(label,fn,...)
@@ -60,6 +72,7 @@ function F.InvalidateRangeData(event,unit)
         or (event=='UNIT_SPELLCAST_SUCCEEDED' and unit=='player') then F.targetRangeDetailsCache=nil end
 end
 function F.RangeTargetDetails(guid)
+    if F.RangeSettings().rangeOnly then F.targetRangeDetailsCache=nil;return end
     if not F.TargetPetDetails then return end
     if InCombatLockdown() then F.targetRangeDetailsCache=nil;return end
     local now=query(GetTime)
@@ -70,6 +83,7 @@ function F.RangeTargetDetails(guid)
         'learned','familyTraining','dietReference','beastReference','baseline'}) do
         signature[#signature+1]=key..'='..tostring(settings[key])
     end
+    if type(settings.linesV1)=='table' then for _,field in ipairs(F.rangeAnimalFields) do signature[#signature+1]=field[1]..'='..tostring(settings.linesV1[field[1]]) end end
     signature=table.concat(signature,';')
     local c=F.targetRangeDetailsCache
     if c and c.guid==guid and c.settings==signature and now>=c.at and now-c.at<2 then return c.text end
@@ -269,24 +283,67 @@ local function renderPortrait(p,cache,changed,exists,guid,name,now)
         end
         if portraitChanged then ui('portrait.Show',p.portrait,'Show') end
     elseif portraitChanged then ui('portrait.Hide',p.portrait,'Hide') end
+    return exists and SetPortraitTexture~=nil and true or false
 end
-local function renderDetails(p,cache,changed,details,heal)
-    local healChanged=changed('heal',heal)
-    if healChanged then
+local function renderDetails(p,cache,changed,details,heal,identity,portrait,status,distance,text,distanceText)
+    if changed('heal',heal) then
         ui('petHeal.SetText',p.petHeal,'SetText',heal or '');ui('petHeal.SetShown',p.petHeal,'SetShown',heal~=nil)
-        cache.healSpace=heal and (ui('petHeal.GetStringHeight',p.petHeal,'GetStringHeight')+8) or 0
     end
-    local detailsChanged=changed('details',details)
-    if detailsChanged then
+    if changed('details',details) then
         ui('petDetails.SetText',p.petDetails,'SetText',details or '');ui('petDetails.SetShown',p.petDetails,'SetShown',details~=nil)
-        cache.detailsHeight=details and ui('petDetails.GetStringHeight',p.petDetails,'GetStringHeight') or 0
     end
-    if healChanged or detailsChanged then
-        ui('petDetails.ClearAllPoints',p.petDetails,'ClearAllPoints');ui('petDetails.SetPoint',p.petDetails,'SetPoint','TOPLEFT',12,-96-cache.healSpace)
-        ui('window.SetHeight',p,'SetHeight',(details and (110+cache.detailsHeight) or 94)+cache.healSpace)
+    local screen=UIParent and UIParent.GetWidth and UIParent:GetWidth()
+    local maxWidth=safe(screen) and type(screen)=='number' and math.min(420,math.max(120,screen-30)) or 420
+    local name=identity and cache.name and cache.name.value or ''
+    local signature=table.concat({tostring(identity),tostring(portrait),tostring(status),tostring(distance),name,
+        status and text or '',distance and distanceText or '',heal or '',details or '',tostring(maxWidth)},'\n')
+    if not changed('contentLayout',signature) then return end
+    local function width(key,object,value,average)
+        local valueWidth=ui(key..'.GetUnboundedStringWidth',object,'GetUnboundedStringWidth')
+        if safe(valueWidth) and type(valueWidth)=='number' and valueWidth==valueWidth and valueWidth>=0 and valueWidth<100000 then return valueWidth end
+        local longest=0
+        for line in (value or ''):gsub('|c%x%x%x%x%x%x%x%x',''):gsub('|r',''):gmatch('[^\n]+') do longest=math.max(longest,#line) end
+        return longest*average
     end
+    local header=math.max(identity and width('targetName',p.targetName,name,7) or 0,status and width('status',p.text,text,10) or 0)
+    local desired=math.max(120,header+24+(portrait and 52 or 0),
+        distance and width('distance',p.distance,distanceText,7)+24 or 0,
+        heal and width('petHeal',p.petHeal,heal,10)+24 or 0,
+        details and width('petDetails',p.petDetails,details,7)+24 or 0)
+    local w=math.ceil(math.min(maxWidth,desired));ui('window.SetWidth',p,'SetWidth',w)
+    local function height(key,object,minimum)
+        local h=ui(key..'.GetStringHeight',object,'GetStringHeight')
+        return safe(h) and type(h)=='number' and h==h and h>=0 and h<100000 and math.max(minimum,h) or minimum
+    end
+    local function position(key,object,anchor,x,y,available,align)
+        ui(key..'.SetWidth',object,'SetWidth',available);ui(key..'.SetWordWrap',object,'SetWordWrap',true)
+        ui(key..'.SetJustifyH',object,'SetJustifyH',align or 'LEFT');ui(key..'.ClearAllPoints',object,'ClearAllPoints')
+        ui(key..'.SetPoint',object,'SetPoint',anchor,x,-y)
+    end
+    local y,headerHeight=12,0;local left=portrait and 64 or 12
+    if portrait then ui('portrait.ClearAllPoints',p.portrait,'ClearAllPoints');ui('portrait.SetPoint',p.portrait,'SetPoint','TOPLEFT',12,-12) end
+    if identity then
+        position('targetName',p.targetName,'TOPLEFT',left,y,w-left-12)
+        headerHeight=height('targetName',p.targetName,16)
+    end
+    if status then
+        if identity then headerHeight=headerHeight+4 end
+        position('status',p.text,(identity or portrait) and 'TOPLEFT' or 'TOP',(identity or portrait) and left or 0,y+headerHeight,w-left-12,(identity or portrait) and 'LEFT' or 'CENTER')
+        headerHeight=headerHeight+height('status',p.text,22)
+    end
+    if portrait then headerHeight=math.max(42,headerHeight) end
+    y=y+headerHeight
+    local function row(key,object,minimum,align)
+        if y>12 then y=y+8 end
+        position(key,object,align=='CENTER' and 'TOP' or 'TOPLEFT',align=='CENTER' and 0 or 12,y,w-24,align)
+        local h=height(key,object,minimum);y=y+h;return h
+    end
+    if distance then row('distance',p.distance,14,'CENTER') end
+    if heal then row('petHeal',p.petHeal,22) end
+    if details then row('petDetails',p.petDetails,14) end
+    ui('window.SetHeight',p,'SetHeight',math.ceil(math.max(36,y+12)))
 end
-local function renderStatus(p,cache,changed,muted,heal,text,r,g,b,distance)
+local function renderStatus(p,cache,changed,muted,heal,text,r,g,b,distance,visible)
     if changed('muted',muted) then
         ui('portrait.SetDesaturated',p.portrait,'SetDesaturated',muted)
         ui('targetName.SetTextColor',p.targetName,'SetTextColor',muted and 0.7 or 1,muted and 0.7 or 0.82,muted and 0.7 or 0)
@@ -298,7 +355,7 @@ local function renderStatus(p,cache,changed,muted,heal,text,r,g,b,distance)
     if changed('text',text) then ui('status.SetText',p.text,'SetText',text) end
     local red,green,blue=muted and 0.7 or r,muted and 0.7 or g,muted and 0.7 or b
     if changed('color',table.concat({red,green,blue},':')) then ui('status.SetTextColor',p.text,'SetTextColor',red,green,blue) end
-    ui('window.Show',p,'Show')
+    if visible then ui('window.Show',p,'Show') else ui('window.Hide',p,'Hide') end
 end
 function F.UpdateRangeWindow()
     local s=F.RangeSettings()
@@ -347,18 +404,34 @@ function F.UpdateRangeWindow()
         if not old or old.value~=value then cache[key]={value=value};return true end
         return false
     end
-    local exists=timed('range native: UnitExists',UnitExists,'target')
-    local name=exists and timed('range native: UnitName',UnitName,'target')
-    if not safe(name) or type(name)~='string' then name=exists and 'Target' or 'No target' end
-    if changed('name',name) then ui('targetName.SetText',p.targetName,'SetText',name) end
-    local guid=query(UnitGUID,'target')
-    local now=query(GetTime)
-    timed('range render: portrait',renderPortrait,p,cache,changed,exists,guid,name,now)
-    local details=F.RangeTargetDetails(guid)
+    local rangeOnly=s.rangeOnly==true
+    local identity=(not rangeOnly and s.showTargetName) and true or false
+    local portrait=(not rangeOnly and s.showPortrait) and true or false
+    local modeChanged=changed('rangeOnly',rangeOnly)
+    local identityChanged=changed('identityLayout',tostring(identity)..':'..tostring(portrait))
+    if modeChanged or identityChanged then
+        ui('targetName.SetShown',p.targetName,'SetShown',identity)
+        ui('portrait.Hide',p.portrait,'Hide');cache.portrait=nil;cache.portraitAt=nil
+    end
+    local details;local portraitVisible=false
+    if rangeOnly then F.targetRangeDetailsCache=nil
+    else
+        local exists=timed('range native: UnitExists',UnitExists,'target')
+        local name=(identity or portrait) and exists and timed('range native: UnitName',UnitName,'target')
+        if not safe(name) or type(name)~='string' then name=exists and 'Target' or 'No target' end
+        if changed('name',name) then ui('targetName.SetText',p.targetName,'SetText',name) end
+        local guid=query(UnitGUID,'target')
+        local now=query(GetTime)
+        if portrait then portraitVisible=timed('range render: portrait',renderPortrait,p,cache,changed,exists,guid,name,now) end
+        details=F.RangeTargetDetails(guid)
+    end
     local heal=F.PetHealRangeWarning()
-    timed('range render: details/layout',renderDetails,p,cache,changed,details,heal)
     local text,r,g,b=F.TargetRangeStatus()
     local muted=F.rangeNonEnemy and true or false
-    local distance=F.TargetDistanceEstimate(text)
-    timed('range render: status/visibility',renderStatus,p,cache,changed,muted,heal,text,r,g,b,distance)
+    local distance=s.showDistance and F.TargetDistanceEstimate(text) or ''
+    if changed('showStatus',s.showStatus) then ui('status.SetShown',p.text,'SetShown',s.showStatus) end
+    if changed('showDistance',s.showDistance) then ui('distance.SetShown',p.distance,'SetShown',s.showDistance) end
+    local visible=identity or portraitVisible or s.showStatus or s.showDistance or details~=nil or heal~=nil
+    timed('range render: status/visibility',renderStatus,p,cache,changed,muted,heal,text,r,g,b,distance,visible)
+    timed('range render: details/layout',renderDetails,p,cache,changed,details,heal,identity,portraitVisible,s.showStatus,s.showDistance,text,distance)
 end

@@ -45,3 +45,23 @@ Combat exit/happiness callbacks do not themselves dirty food inventory, but can 
 ### Pet tooltip resource display (3.2.29, Forever)
 
 Health/focus tooltip lines now use the existing display-safe raw resource reader. Public values retain the ordinary percentage string. Restricted values pass directly to the named tooltip font string SetFormattedText, without Lua arithmetic, concatenation, caching or serialization. Missing APIs, failed reads, unsupported unnamed tooltips or formatting failures retain the unavailable fallback. Paused/missing-pet views do not request resources. No new timers or inventory scans.
+
+
+## Range only
+
+Open /ht > Range & dungeon checks > Target range window and enable Range only. The same option is available in Wild beasts > Target information. It hides the target name, portrait and all animal details inside the range window and uses a compact layout. Attack-range status, estimated/measured distance and the separately enabled Mend Pet range warning remain. Turn off Warn when pet is out of Mend Pet range if you want only the target's range readouts.
+
+Turning Range only off restores your individual target-field choices. The option does not disable or rewrite wild-beast mouseover information, own-pet tooltips, the pet-status window or character/ruleset records. Animal information has separate Mouseover and Range target columns; tooltip settings do not control the range window. Unchecking the Range target master or all its visible field groups hides animal details, including any saved location/reference/training leaves under an unchecked parent. Changes clear old details immediately; combat blocks changing the setting.
+
+Range only is included in HunterTools Forever 3.2.45.
+
+
+## Individual window details and content sizing
+
+Open /ht > Range & dungeon checks > Window details, or Wild beasts > Target information. Range settings also has an Individual window details button. Choose target name, portrait, attack-range status, distance, Mend Pet range warning and the optional measured-distance source independently. Choose each animal line: family, level, tameability, location, role, abilities, learned/missing labels, family training options, diet, bag-food counts, ability/diet/beast references and the separate Classic baseline notice. A detail appears when applicable data exists; learned labels modify the ability line. The animal master temporarily hides animal lines without clearing their choices.
+
+Your original grouped settings are retained. The individual profile is seeded from their effective display choices the first time you use these controls, and then saved independently. Mouseover/own-pet displays and unrelated records are unchanged. Range only temporarily hides name, portrait and all animal lines, retaining each choice for restoration. The selected range/status/distance checkboxes still apply. Unchecking every visible part hides the empty window; /ht remains available to restore it.
+
+The range window automatically resizes to its selected, visible content. It uses native text measurements, removes unused rows, grows for long information, wraps within a 120-420px width range (smaller cap on a narrow screen), and shrinks when details disappear. Font size and saved window position remain unchanged. Layout measurements are cached until the content or width constraint changes.
+
+Included in HunterTools Forever 3.2.45. Settings retain their individual choices when Range only is toggled.

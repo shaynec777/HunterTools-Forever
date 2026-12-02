@@ -15,7 +15,7 @@ local categories={
  }},
  {'Wild beasts',{
   {'Tooltip','OpenTooltipSettings','tooltipSettingsPanel','beast'},
-  {'Target information','OpenAnimalSettings','animalSettingsPanel'},
+  {'Target information','OpenRangeDetailsSettings','rangeDetailsPanel'},
   {'Abilities & teaching beasts','OpenPetAbilityBrowser','petAbilityBrowser',nil,'abilities','Enable pet ability browser'},
   {'Beast journal','OpenBeastJournal','beastJournalPanel'},
  }},
@@ -32,6 +32,7 @@ local categories={
  }},
  {'Range & dungeon checks',{
   {'Target range window','OpenRangeSettings','rangeSettingsPanel',nil,'range','Show target range window'},
+  {'Window details','OpenRangeDetailsSettings','rangeDetailsPanel'},
   {'Mend Pet range warning','OpenRangeSettings','rangeSettingsPanel'},
   {'Growl & Pack checks','OpenInstanceSettings','instanceSettingsPanel',nil,'instance','Enable dungeon checks'},
  }},
@@ -146,3 +147,6 @@ for method in pairs(originals) do
         end end
     end
 end
+
+-- Existing beast-journal/back links now reach the individual range controls.
+F.OpenAnimalSettings=function() F.OpenRangeDetailsSettings() end

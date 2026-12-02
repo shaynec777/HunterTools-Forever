@@ -6,6 +6,13 @@ HunterTools Forever keeps growing thanks to the many great suggestions we've rec
 
 ## New features and changes
 
+### 3.2.45 - choose each range-window detail
+
+- **Individual checkboxes:** choose target name, portrait, attack-range status, distance, Mend Pet range warning and each animal-detail line, including separate family, level and tameability.
+- **Range only:** temporarily hide target identity and animal information while keeping your individual choices for later. Mouseover and own-pet displays remain independent.
+- **Content-sized window:** the frame grows and shrinks to what you show, keeps readable text and wraps long details within a sensible width limit.
+- **Fixes:** unchecked range-target groups no longer leak saved detail sub-options; old details clear immediately when settings change. Existing grouped preferences and saved position are retained.
+
 ### 3.2.43 — menus, minimap and reliability
 
 - **Choose your menus:** native WoW menus are the default; check **Classic menu look (HunterTools)** on the main page to keep the original green look.
@@ -60,7 +67,7 @@ Added hunter/pet trainer finders, clearer Finders navigation and red map/minimap
 
 - **Aspect button and reminders:** choose a learned aspect from a movable button and optionally show a chooser when you have no aspect.
 - **Tracking button and reminders:** choose learned creature or profession tracking and optionally prompt when nothing is tracked.
-- **Target range window:** show Too close/In range/Too far checks and available distance estimates, with optional measured distance and independently selected animal details.
+- **Target range window:** choose each visible part and animal line, or use Range only; the frame sizes itself to the selected content, with Too close/In range/Too far checks, distance estimates and optional measured distance.
 - **Mend Pet range warning:** make it clear when your pet is too far away to mend.
 - **Dungeon checks:** offer to disable Growl autocast and replace your own Aspect of the Pack with another learned aspect when entering an instance.
 - **Mob Finder:** watch mob names/IDs and use available detection, target prompts, direction and map/minimap cues to help find them.
@@ -69,7 +76,7 @@ Added hunter/pet trainer finders, clearer Finders navigation and red map/minimap
 
 ## Setup and controls
 
-Use **/ht** or **/huntertools** for the main menu. Right-clicking the feeder or pet-status window also opens it. Settings save immediately, and the main menu shows your installed version.
+Use **/ht** or **/huntertools** for the main menu. Right-clicking the feeder or pet-status window also opens it. Settings save immediately, and the main menu shows your installed version. Find the new controls under **Range & dungeon checks → Window details** or **Wild beasts → Target information**.
 
 Useful shortcuts: **/ht foods**, **/ht ammo**, **/ht abilities**, **/ht beasts** (collection journal), **/ht beastdetails [name]**, **/ht weaponlist**, **/ht weapons** (Experimental comparisons), **/ht petsettings**, **/ht petalerts**, **/ht aspects**, **/ht tracking**, **/ht trainers**, **/ht ammovendors**, **/ht mobfinder** and **/ht playerfinder**.
 

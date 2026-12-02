@@ -16,7 +16,7 @@ local function panel(name,title,w,h)
     return p
 end
 function F.HideConfigPages()
-    for _,key in ipairs({'configPanel','foodPanel','ammoPanel','autoAmmoPanel','instanceSettingsPanel','rangeSettingsPanel','petStatusSettingsPanel','petListPanel','animalSettingsPanel','petAbilityBrowser','ammoUpgradePanel','ammoVendorPanel','trainerPanel','protectionPanel','weaponSettingsPanel','rangedWeaponsPanel','beastJournalPanel','aspectSettingsPanel','aspectPrompt','aspectPicker','petAlertPanel','trackingSettingsPanel','tooltipSettingsPanel','trackingPicker','mobFinderPanel','playerFinderPanel'}) do
+    for _,key in ipairs({'configPanel','foodPanel','ammoPanel','autoAmmoPanel','instanceSettingsPanel','rangeSettingsPanel','rangeDetailsPanel','petStatusSettingsPanel','petListPanel','animalSettingsPanel','petAbilityBrowser','ammoUpgradePanel','ammoVendorPanel','trainerPanel','protectionPanel','weaponSettingsPanel','rangedWeaponsPanel','beastJournalPanel','aspectSettingsPanel','aspectPrompt','aspectPicker','petAlertPanel','trackingSettingsPanel','tooltipSettingsPanel','trackingPicker','mobFinderPanel','playerFinderPanel'}) do
         if F[key] then F[key]:Hide() end
     end
 end
@@ -157,10 +157,13 @@ function F.OpenRangeSettings()
         local p=panel('HunterToolsRangeSettings','Range settings',460,390); F.rangeSettingsPanel=p
         local help=p:CreateFontString(nil,'OVERLAY','GameFontHighlight')
         help:SetPoint('TOPLEFT',30,-60); help:SetWidth(400)
-        help:SetText('Shows your target name, portrait, ranged-attack status and estimated distance. Non-enemies are gray. Drag the range window outside combat to move it.')
+        help:SetText('Range only hides target identity and animal details while keeping range readouts and your Mend Pet warning. Your individual choices are kept. Non-enemies are gray; Shift-drag moves this window outside combat.')
         p.checks={}
-        local animal=CreateFrame('Button',nil,p,'UIPanelButtonTemplate');animal:SetSize(330,30);animal:SetPoint('TOP',0,-155);animal:SetText('Animal mouseover / target information')
-        animal:SetScript('OnClick',F.OpenAnimalSettings)
+        local only=CreateFrame('CheckButton',nil,p,'UICheckButtonTemplate');only:SetPoint('TOPLEFT',25,-110);p.checks.rangeOnly=only
+        local onlyText=only:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');onlyText:SetPoint('LEFT',only,'RIGHT',2,0);onlyText:SetText('Range only (hide target name, portrait and animal details)')
+        only:SetScript('OnClick',function() F.SetRangeOnly(only:GetChecked() and true or false);only:SetChecked(F.RangeSettings().rangeOnly) end)
+        local animal=CreateFrame('Button',nil,p,'UIPanelButtonTemplate');animal:SetSize(330,30);animal:SetPoint('TOP',0,-155);animal:SetText('Individual window details')
+        animal:SetScript('OnClick',function() F.OpenRangeDetailsSettings() end)
         local heal=CreateFrame('CheckButton',nil,p,'UICheckButtonTemplate');heal:SetPoint('TOPLEFT',25,-193);p.checks.showPetHealRange=heal
         local healLabel=heal:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');healLabel:SetPoint('LEFT',heal,'RIGHT',2,0);healLabel:SetText('Warn when pet is out of Mend Pet range')
         heal:SetScript('OnClick',function()
@@ -217,7 +220,10 @@ function F.OpenAnimalSettings()
     F.HideConfigPages()
     if not F.animalSettingsPanel then
         local p=panel('HunterToolsAnimalSettings','Animal information',650,460);F.animalSettingsPanel=p
-        local help=p:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');help:SetPoint('TOPLEFT',28,-52);help:SetWidth(594);help:SetText('Choose details independently for hovered wild animals and the targeted animal in the range window. Mouseover works even with Range disabled. Own-pet tips use Pet status settings. Changes take effect on the next hover; detailed reads pause in combat.')
+        local help=p:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');help:SetPoint('TOPLEFT',28,-52);help:SetWidth(594);help:SetText('Range target controls affect the range finder only; mouseover and own-pet tips are separate. Range only hides the target name, portrait and animal details while keeping your choices. Range and Mend Pet range readouts remain.')
+        p.rangeOnly=CreateFrame('CheckButton',nil,p,'UICheckButtonTemplate');p.rangeOnly:SetPoint('TOPLEFT',25,-112)
+        local onlyText=p.rangeOnly:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');onlyText:SetPoint('LEFT',p.rangeOnly,'RIGHT',2,0);onlyText:SetText('Range only (target window)')
+        p.rangeOnly:SetScript('OnClick',function() F.SetRangeOnly(p.rangeOnly:GetChecked() and true or false);p.rangeOnly:SetChecked(F.RangeSettings().rangeOnly) end)
         p.fields={mouseover={},target={}}
         for _,spec in ipairs({{'mouseover',390,'Mouseover'},{'target',510,'Range target'}}) do
             local surface,x=spec[1],spec[2]
@@ -230,14 +236,49 @@ function F.OpenAnimalSettings()
                 local c=CreateFrame('CheckButton',nil,p,'UICheckButtonTemplate');c:SetPoint('TOPLEFT',x,y);p.fields[surface][key]=c
                 c:SetScript('OnClick',function()
                     if InCombatLockdown() then c:SetChecked(F.AnimalSettings()[surface][key]);return end
-                    F.AnimalSettings()[surface][key]=c:GetChecked() and true or false;F.UpdateRangeWindow()
+                    if surface=='target' then F.SetRangeAnimalGroup(key,c:GetChecked() and true or false) else F.AnimalSettings()[surface][key]=c:GetChecked() and true or false end;F.UpdateRangeWindow()
                 end)
             end
         end
         local journal=CreateFrame('Button',nil,p,'UIPanelButtonTemplate');journal:SetSize(240,26);journal:SetPoint('BOTTOM',0,66);journal:SetText('Beast journal / data collection');journal:SetScript('OnClick',function() F.OpenBeastJournal() end)
         local back=CreateFrame('Button',nil,p,'UIPanelButtonTemplate');back:SetSize(180,26);back:SetPoint('BOTTOM',0,28);back:SetText('Back to range settings');back:SetScript('OnClick',F.OpenRangeSettings)
     end
+    F.animalSettingsPanel.rangeOnly:SetChecked(F.RangeSettings().rangeOnly)
     local s=F.AnimalSettings();for surface,fields in pairs(F.animalSettingsPanel.fields) do for key,c in pairs(fields) do c:SetChecked(s[surface][key]) end end
     if F.FinishMenu then F.FinishMenu(F.animalSettingsPanel,650,460) end
     F.animalSettingsPanel:Show()
+end
+
+function F.OpenRangeDetailsSettings()
+    if InCombatLockdown() then F.Print('Open settings after combat.');return end
+    F.HideConfigPages()
+    if not F.rangeDetailsPanel then
+        local p=panel('HunterToolsRangeDetails','Range window details',700,620);F.rangeDetailsPanel=p
+        local function text(value,x,y,w,font) local t=p:CreateFontString(nil,'OVERLAY',font or 'GameFontHighlightSmall');t:SetPoint('TOPLEFT',x,y);t:SetWidth(w);t:SetJustifyH('LEFT');t:SetText(value);return t end
+        text('Choose each part independently. Range only hides non-range parts temporarily. These controls do not change mouseover or own-pet displays.',25,-55,650)
+        p.windowChecks={};p.animalChecks={}
+        local function check(label,x,y,get,set)
+            local c=CreateFrame('CheckButton',nil,p,'UICheckButtonTemplate');c:SetPoint('TOPLEFT',x,y)
+            local t=c:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');t:SetPoint('LEFT',c,'RIGHT',2,0);t:SetText(label)
+            c:SetScript('OnClick',function() if not InCombatLockdown() then set(c:GetChecked() and true or false);F.targetRangeDetailsCache=nil;F.UpdateRangeWindow() end;c:SetChecked(get()) end)
+            return c
+        end
+        p.only=check('Range only',25,-100,function() return F.RangeSettings().rangeOnly end,function(v) F.SetRangeOnly(v) end)
+        text('Window parts',28,-145,280,'GameFontNormal')
+        for i,spec in ipairs({{'showTargetName','Target name'},{'showPortrait','Target portrait'},{'showStatus','Attack-range status'},{'showDistance','Distance readout'},{'showPetHealRange','Mend Pet range warning'},{'measuredDistance','Measured distance (when available)'}}) do
+            local key=spec[1];p.windowChecks[key]=check(spec[2],25,-172-(i-1)*30,function() return F.RangeSettings()[key] end,function(v) F.RangeSettings()[key]=v end)
+        end
+        text('Range only keeps the range checkboxes above in effect. Unchecking every available part hides the window; /ht still opens settings. Your previous choices return when Range only is off.',28,-380,285)
+        local tips=CreateFrame('Button',nil,p,'UIPanelButtonTemplate');tips:SetSize(270,24);tips:SetPoint('TOPLEFT',25,-460);tips:SetText('Wild beast tooltip settings');tips:SetScript('OnClick',function() F.OpenTooltipSettings('beast') end)
+        p.master=check('Show animal details',350,-112,function() return F.AnimalSettings().target.enabled end,function(v) F.AnimalSettings().target.enabled=v end)
+        for i,spec in ipairs(F.rangeAnimalFields) do
+            local key=spec[1];p.animalChecks[key]=check(spec[2],350,-155-(i-1)*28,function() return F.RangeAnimalSettings()[key] end,function(v) F.RangeAnimalSettings()[key]=v end)
+        end
+        local back=CreateFrame('Button',nil,p,'UIPanelButtonTemplate');back:SetSize(180,24);back:SetPoint('BOTTOM',0,18);back:SetText('Back');back:SetScript('OnClick',F.OpenRangeSettings)
+    end
+    local p=F.rangeDetailsPanel;local range=F.RangeSettings();local lines=F.RangeAnimalSettings()
+    p.only:SetChecked(range.rangeOnly);p.master:SetChecked(F.AnimalSettings().target.enabled)
+    for key,c in pairs(p.windowChecks) do c:SetChecked(range[key]) end
+    for key,c in pairs(p.animalChecks) do c:SetChecked(lines[key]) end
+    if F.FinishMenu then F.FinishMenu(p,700,620) end;p:Show()
 end
