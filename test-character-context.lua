@@ -1,3 +1,4 @@
+-- Test the ruleset proxy independently; account profile migration has its own suite.
 local F={Print=function() end}
 local hc,rp,pvp=false,false,false
 local guid='Player-91-000000AB'
@@ -6,7 +7,7 @@ C_GameRules={IsGameRuleActive=function(id) return ({hc,rp,pvp})[id] end}
 UnitGUID=function(unit) assert(unit=='player');return guid end
 InCombatLockdown=function() return false end
 local secret={};issecretvalue=function(v) return v==secret end
-assert(loadfile('HunterTools/Core.lua'))('test',F)
+UnitGUID=UnitGUID or function() return nil end;UnitName=UnitName or function() return 'Tester' end;GetRealmName=GetRealmName or function() return 'Test Realm' end;assert(loadfile('HunterTools/AccountProfiles.lua'))('test',F);F.LoadAccountProfile=function() return HunterToolsDB end;assert(loadfile('HunterTools/Core.lua'))('test',F)
 local frame={events={},scripts={}}
 function frame:RegisterEvent(e) self.events[e]=true end
 function frame:SetScript(k,v) self.scripts[k]=v end
@@ -85,7 +86,7 @@ print('PASS: ruleset/GUID isolation, shared preferences, preserved legacy data, 
 
 assert(getmetatable(root)==nil and getmetatable(root.ammo)==nil,'never serialize runtime proxy tables')
 local reloadF={Print=function() end}
-assert(loadfile('HunterTools/Core.lua'))('test',reloadF)
+UnitGUID=UnitGUID or function() return nil end;UnitName=UnitName or function() return 'Tester' end;GetRealmName=GetRealmName or function() return 'Test Realm' end;assert(loadfile('HunterTools/AccountProfiles.lua'))('test',reloadF);reloadF.LoadAccountProfile=function() return HunterToolsDB end;assert(loadfile('HunterTools/Core.lua'))('test',reloadF)
 assert(loadfile('HunterTools/CharacterContext.lua'))('test',reloadF)
 reloadF.LoadSettings();assert(reloadF.db.knownPetAbilities.bite==1 and reloadF.db.x==777,'reload restores verified owner state and shared preferences')
 local combat=true;InCombatLockdown=function() return combat end

@@ -6,6 +6,12 @@ HunterTools Forever keeps growing thanks to the many great suggestions we've rec
 
 ## New features and changes
 
+### 3.2.49 - saved characters and shared cleanup
+
+- **Saved character profiles:** HunterTools keeps account-backed profiles identified by character and Forever ruleset, retaining legacy settings during migration.
+- **Delete from all Tools:** open the named confirmation from the settings header or **/ht deletealt** to remove matching offline-character records from supported, loaded Tools addons. The active character is protected; other rulesets and records without a verified identity are kept.
+- **Safer confirmation:** if the selected saved records change before confirmation, reopen the chooser and review them again.
+
 ### 3.2.45 - choose each range-window detail
 
 - **Individual checkboxes:** choose target name, portrait, attack-range status, distance, Mend Pet range warning and each animal-detail line, including separate family, level and tameability.

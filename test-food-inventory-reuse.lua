@@ -1,5 +1,5 @@
 local F={}
-assert(loadfile('HunterTools/Core.lua'))('test',F);F.LoadSettings()
+UnitGUID=UnitGUID or function() return nil end;UnitName=UnitName or function() return 'Tester' end;GetRealmName=GetRealmName or function() return 'Test Realm' end;assert(loadfile('HunterTools/AccountProfiles.lua'))('test',F);assert(loadfile('HunterTools/Core.lua'))('test',F);F.LoadSettings()
 local now,combat,pet=100,false,'pet-one'
 GetTime=function() return now end;InCombatLockdown=function() return combat end
 UnitGUID=function() return pet end

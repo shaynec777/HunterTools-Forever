@@ -44,7 +44,7 @@ function methods:GetDisabledTexture() return self.disabled end
 function methods:SetBackdropColor(...) self.bg={...} end
 CreateFrame=widget;UIParent=widget('Frame');UIParent:SetSize(1280,720);UISpecialFrames={}
 local combat=false;InCombatLockdown=function() return combat end
-assert(loadfile('HunterTools/Core.lua'))('test',F);F.LoadSettings();F.db.classicMenuLook=true;F.Print=function() end;F.db.ammo={enabled=false,selected={},minimums={},minimum=100,minutes=5,mode='screen',sound=true}
+UnitGUID=UnitGUID or function() return nil end;UnitName=UnitName or function() return 'Tester' end;GetRealmName=GetRealmName or function() return 'Test Realm' end;assert(loadfile('HunterTools/AccountProfiles.lua'))('test',F);assert(loadfile('HunterTools/Core.lua'))('test',F);F.LoadSettings();F.db.classicMenuLook=true;F.Print=function() end;F.db.ammo={enabled=false,selected={},minimums={},minimum=100,minutes=5,mode='screen',sound=true}
 assert(loadfile('HunterTools/MenuStyle.lua'))('test',F)
 assert(loadfile('HunterTools/CommonControls.lua'))('test',F)
 UnitLevel=function() return 25 end;GetTime=function() return 100 end

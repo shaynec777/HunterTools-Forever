@@ -1,8 +1,9 @@
 local F={}
-assert(loadfile('HunterTools/Core.lua'))('test',F)
+UnitGUID=UnitGUID or function() return nil end;UnitName=UnitName or function() return 'Tester' end;GetRealmName=GetRealmName or function() return 'Test Realm' end;assert(loadfile('HunterTools/AccountProfiles.lua'))('test',F);assert(loadfile('HunterTools/Core.lua'))('test',F)
 assert(loadfile('HunterTools/QuestFood.lua'))('test',F)
 assert(loadfile('HunterTools/FoodList.lua'))('test',F)
 HunterToolsDB={}; UnitGUID=nil; UnitName=nil
+F.LoadAccountProfile=function() return HunterToolsDB end -- Isolate missing quest identity from the account-profile loader.
 InCombatLockdown=function() return false end
 F.LoadSettings(); assert(F.db.protectQuestFood)
 local names={[1]='Raw Meat',[2]='Cooked Raw Meat',[3]='Fish',[4]='Bread'}

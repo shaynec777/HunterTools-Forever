@@ -1,5 +1,5 @@
 local F={}
-assert(loadfile('HunterTools/Core.lua'))('test',F)
+UnitGUID=UnitGUID or function() return nil end;UnitName=UnitName or function() return 'Tester' end;GetRealmName=GetRealmName or function() return 'Test Realm' end;assert(loadfile('HunterTools/AccountProfiles.lua'))('test',F);assert(loadfile('HunterTools/Core.lua'))('test',F)
 assert(loadfile('HunterTools/SpecialFood.lua'))('test',F)
 F.db={whitelist={},blacklist={}}
 InCombatLockdown=function() return false end

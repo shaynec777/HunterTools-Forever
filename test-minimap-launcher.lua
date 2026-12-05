@@ -119,7 +119,7 @@ F2.db.minimapLauncher={show='bad',shape='triangle',angle=0/0};local repaired=F2.
 F2.db.minimapLauncher={show=false,shape='round',angle=math.huge};assert(F2.MinimapLauncherSettings().angle==225)
 F2.db.minimapLauncher=false;assert(F2.MinimapLauncherSettings().shape=='square')
 -- Root-level preference stays shared across exact character rulesets; legacy/other scope data stay intact.
-local Scoped={};assert(loadfile('HunterTools/Core.lua'))('test',Scoped)
+local Scoped={};UnitGUID=UnitGUID or function() return nil end;UnitName=UnitName or function() return 'Tester' end;GetRealmName=GetRealmName or function() return 'Test Realm' end;assert(loadfile('HunterTools/AccountProfiles.lua'))('test',Scoped);Scoped.LoadAccountProfile=function() return HunterToolsDB end;assert(loadfile('HunterTools/Core.lua'))('test',Scoped)
 Enum={GameRule={HardcoreRuleset=1,RPRuleset=2,PvPRuleset=3}}
 local pvp=false;C_GameRules={IsGameRuleActive=function(id) return id==3 and pvp or false end}
 UnitGUID=function() return 'Player-1-ABC' end
