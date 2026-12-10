@@ -80,8 +80,8 @@ Added hunter/pet trainer finders, clearer Finders navigation and red map/minimap
 
 - **Aspect button and reminders:** choose a learned aspect from a movable button and optionally show a chooser when you have no aspect.
 - **Tracking button and reminders:** choose learned creature or profession tracking and optionally prompt when nothing is tracked.
-- **Target range window:** choose each visible part and animal line, or use Range only; the frame sizes itself to the selected content, with Too close/In range/Too far checks, distance estimates and optional measured distance.
-- **Mend Pet range warning:** make it clear when your pet is too far away to mend.
+- **Target range window:** choose each visible part and animal line, or use Range only. Keep automatic sizing or drag the corner to fit enabled content to a saved size, with attack-range checks and distance estimates.
+- **Mend Pet range warning:** choose a warning-only line or a persistent, centered status: green in range, red out of range and gray unknown.
 - **Dungeon checks:** offer to disable Growl autocast and replace your own Aspect of the Pack with another learned aspect when entering an instance.
 - **Mob Finder:** watch mob names/IDs and use available detection, target prompts, direction and map/minimap cues to help find them.
 - **Player Finder:** watch player names with optional partial matching and private detection/target prompts.
