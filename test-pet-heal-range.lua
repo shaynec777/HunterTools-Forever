@@ -49,3 +49,11 @@ target=true;F.UpdateRangeWindow();local withHeal=p.height;assert(p.petDetails.po
 ranged=true;F.UpdateRangeWindow();local withDetails=p.height;assert(not p.petHeal.shown and p.height<withHeal and p.height>=-p.petDetails.point[3]+14+12 and p.alpha==0.65)
 F.TargetPetDetails=nil;pet=false;F.UpdateRangeWindow();assert(p.height<withDetails and not p.petHeal.shown)
 print('PASS: highest learned Mend Pet rank, native range, combat/public/secret results, absent/dead pets, unlearned spell, toggle, no-target warning and nonoverlapping window layout')
+
+-- Persistent line is separate from warning-only compatibility behavior.
+pet=true;ranged=true;F.RangeSettings().showPetHealStatus=true
+F.UpdateRangeWindow();assert(p.petHeal.shown and p.petHeal.text=='Mend Pet: In range')
+local statusHeight=p.height
+ranged=false;F.UpdateRangeWindow();assert(p.petHeal.text=='Mend Pet: Out of range' and p.height==statusHeight)
+pet=false;F.UpdateRangeWindow();assert(not p.petHeal.shown)
+print('PASS: native Mend Pet status changes green/red text in one stable row and hides with no pet')

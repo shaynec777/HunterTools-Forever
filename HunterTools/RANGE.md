@@ -65,3 +65,12 @@ Your original grouped settings are retained. The individual profile is seeded fr
 The range window automatically resizes to its selected, visible content. It uses native text measurements, removes unused rows, grows for long information, wraps within a 120-420px width range (smaller cap on a narrow screen), and shrinks when details disappear. Font size and saved window position remain unchanged. Layout measurements are cached until the content or width constraint changes.
 
 Included in HunterTools Forever 3.2.45. Settings retain their individual choices when Range only is toggled.
+
+
+## Manual size and Mend Pet status
+
+Under Range & dungeon checks > Target range window, uncheck **Automatically size window to content** to hold the current size. Drag the bottom-right corner without Shift to resize. The enabled content scales proportionally to the largest size that fits both dimensions. Size and mode persist after reload; Shift + left-drag still moves the window.
+
+**Restore original size & text** returns to automatic sizing and original text sizes. It preserves the window position, individual detail checkboxes and other settings.
+
+Enable **Mend Pet status line** for a stable row: green when the native spell check confirms range, red when out of range, gray when unknown. It replaces the warning-only line while enabled, and hides with no living pet. It does not establish line of sight or sufficient resources. Both controls default to the previous behavior (automatic sizing on, persistent status off).

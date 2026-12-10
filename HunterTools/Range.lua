@@ -9,6 +9,11 @@ function F.RangeSettings()
     for _,key in ipairs({'showTargetName','showPortrait','showStatus','showDistance'}) do if type(s[key])~='boolean' then s[key]=true end end
     for _,key in ipairs({'showPetAbilities','showPetDiet'}) do if type(s[key])~='boolean' then s[key]=true end end
     if type(s.showPetHealRange)~='boolean' then s.showPetHealRange=true end
+    if type(s.showPetHealStatus)~='boolean' then s.showPetHealStatus=false end
+    if type(s.autoSize)~='boolean' then s.autoSize=true end
+    for key,default in pairs({fixedWidth=245,fixedHeight=120}) do
+        if type(s[key])~='number' or s[key]~=s[key] or s[key]<36 or s[key]>2000 then s[key]=default end
+    end
     for key,default in pairs({x=0,y=-230}) do
         if type(s[key])~='number' or s[key]~=s[key] or math.abs(s[key])>10000 then s[key]=default end
     end
@@ -101,8 +106,7 @@ local function interactRange(index)
 end
 -- Actual Forever hunter Mend Pet ranks; native range checks include applicable modifiers.
 local mendRanks={136,3111,3661,3662,13542,13543,13544}
-function F.PetHealRangeWarning(ignoreDisplaySetting)
-    if not ignoreDisplaySetting and not F.RangeSettings().showPetHealRange then return end
+function F.PetHealRangeState()
     if query(UnitExists,'pet')~=true then return end
     local dead=query(UnitIsDeadOrGhost,'pet')
     if dead~=false then return end
@@ -122,8 +126,23 @@ function F.PetHealRangeWarning(ignoreDisplaySetting)
         local name=query(C_Spell and C_Spell.GetSpellName,id)
         if type(name)=='string' then inRange=query(IsSpellInRange,name,'pet') end
     end
-    if inRange==false or inRange==0 then return 'Pet too far to heal (Mend Pet)' end
-    -- Missing/secret range results do not establish that the pet is too far away.
+    if inRange==false or inRange==0 then return false end
+    if inRange==true or inRange==1 then return true end
+    -- Missing/secret results never establish either range state.
+end
+function F.PetHealRangeWarning(ignoreDisplaySetting)
+    if not ignoreDisplaySetting and not F.RangeSettings().showPetHealRange then return end
+    if F.PetHealRangeState()==false then return 'Pet too far to heal (Mend Pet)' end
+end
+function F.SetRangeAutoSize(value)
+    if InCombatLockdown() then return false end
+    local s=F.RangeSettings();local p=F.rangeWindow
+    if not value and s.autoSize and p then
+        local w=p.GetWidth and p:GetWidth();local h=p.GetHeight and p:GetHeight()
+        if safe(w) and type(w)=='number' and w>=120 and w<=2000 then s.fixedWidth=w end
+        if safe(h) and type(h)=='number' and h>=36 and h<=2000 then s.fixedHeight=h end
+    end
+    s.autoSize=value==true;F.UpdateRangeWindow();return true
 end
 function F.TargetRangeStatus()
     F.rangeNonEnemy=false
@@ -292,11 +311,12 @@ local function renderDetails(p,cache,changed,details,heal,identity,portrait,stat
     if changed('details',details) then
         ui('petDetails.SetText',p.petDetails,'SetText',details or '');ui('petDetails.SetShown',p.petDetails,'SetShown',details~=nil)
     end
+    local settings=F.RangeSettings()
     local screen=UIParent and UIParent.GetWidth and UIParent:GetWidth()
     local maxWidth=safe(screen) and type(screen)=='number' and math.min(420,math.max(120,screen-30)) or 420
     local name=identity and cache.name and cache.name.value or ''
     local signature=table.concat({tostring(identity),tostring(portrait),tostring(status),tostring(distance),name,
-        status and text or '',distance and distanceText or '',heal or '',details or '',tostring(maxWidth)},'\n')
+        status and text or '',distance and distanceText or '',heal or '',details or '',tostring(maxWidth),tostring(settings.autoSize),tostring(settings.fixedWidth),tostring(settings.fixedHeight)},'\n')
     if not changed('contentLayout',signature) then return end
     local function width(key,object,value,average)
         local valueWidth=ui(key..'.GetUnboundedStringWidth',object,'GetUnboundedStringWidth')
@@ -308,9 +328,9 @@ local function renderDetails(p,cache,changed,details,heal,identity,portrait,stat
     local header=math.max(identity and width('targetName',p.targetName,name,7) or 0,status and width('status',p.text,text,10) or 0)
     local desired=math.max(120,header+24+(portrait and 52 or 0),
         distance and width('distance',p.distance,distanceText,7)+24 or 0,
-        heal and width('petHeal',p.petHeal,heal,10)+24 or 0,
+        heal and (settings.showPetHealStatus and 280 or width('petHeal',p.petHeal,heal,10))+24 or 0,
         details and width('petDetails',p.petDetails,details,7)+24 or 0)
-    local w=math.ceil(math.min(maxWidth,desired));ui('window.SetWidth',p,'SetWidth',w)
+    local w=math.ceil(math.min(maxWidth,desired))
     local function height(key,object,minimum)
         local h=ui(key..'.GetStringHeight',object,'GetStringHeight')
         return safe(h) and type(h)=='number' and h==h and h>=0 and h<100000 and math.max(minimum,h) or minimum
@@ -339,9 +359,11 @@ local function renderDetails(p,cache,changed,details,heal,identity,portrait,stat
         local h=height(key,object,minimum);y=y+h;return h
     end
     if distance then row('distance',p.distance,14,'CENTER') end
-    if heal then row('petHeal',p.petHeal,22) end
+    if heal then row('petHeal',p.petHeal,22,'CENTER') end
     if details then row('petDetails',p.petDetails,14) end
-    ui('window.SetHeight',p,'SetHeight',math.ceil(math.max(36,y+12)))
+    local h=math.ceil(math.max(36,y+12))
+    if F.ApplyRangeContentSize then F.ApplyRangeContentSize(p,w,h)
+    else ui('window.SetWidth',p,'SetWidth',settings.autoSize and w or settings.fixedWidth);ui('window.SetHeight',p,'SetHeight',settings.autoSize and h or settings.fixedHeight) end
 end
 local function renderStatus(p,cache,changed,muted,heal,text,r,g,b,distance,visible)
     if changed('muted',muted) then
@@ -368,17 +390,18 @@ function F.UpdateRangeWindow()
         if InCombatLockdown() then return end
         local p=CreateFrame('Frame','HunterToolsRange',UIParent,'BackdropTemplate'); F.rangeWindow=p
         p:SetSize(245,94); p:SetPoint('CENTER',UIParent,'CENTER',s.x,s.y)
+        p.content=CreateFrame('Frame',nil,p);p.content:SetPoint('CENTER',p,'CENTER');p.content:SetSize(245,94)
         p:SetMovable(true); p:EnableMouse(true); p:SetClampedToScreen(true); p:RegisterForDrag('LeftButton')
         p:SetBackdrop({bgFile='Interface\\DialogFrame\\UI-DialogBox-Background',edgeFile='Interface\\Tooltips\\UI-Tooltip-Border',edgeSize=12})
-        p.portrait=p:CreateTexture(nil,'ARTWORK')
+        p.portrait=p.content:CreateTexture(nil,'ARTWORK')
         p.portrait:SetSize(42,42); p.portrait:SetPoint('TOPLEFT',10,-10)
-        p.targetName=p:CreateFontString(nil,'OVERLAY','GameFontNormal')
-        p.targetName:SetPoint('TOPLEFT',p,'TOPLEFT',60,-15); p.targetName:SetWidth(175)
+        p.targetName=p.content:CreateFontString(nil,'OVERLAY','GameFontNormal')
+        p.targetName:SetPoint('TOPLEFT',p.content,'TOPLEFT',60,-15); p.targetName:SetWidth(175)
         p.targetName:SetJustifyH('LEFT'); p.targetName:SetWordWrap(false)
-        p.text=p:CreateFontString(nil,'OVERLAY','GameFontNormalLarge'); p.text:SetPoint('TOPLEFT',60,-37)
-        p.distance=p:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall'); p.distance:SetPoint('TOP',0,-69)
-        p.petHeal=p:CreateFontString(nil,'OVERLAY','GameFontNormalLarge');p.petHeal:SetPoint('TOPLEFT',12,-91);p.petHeal:SetWidth(221);p.petHeal:SetJustifyH('LEFT');p.petHeal:SetTextColor(1,0.2,0.15)
-        p.petDetails=p:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall'); p.petDetails:SetPoint('TOPLEFT',12,-96); p.petDetails:SetWidth(221); p.petDetails:SetJustifyH('LEFT')
+        p.text=p.content:CreateFontString(nil,'OVERLAY','GameFontNormalLarge'); p.text:SetPoint('TOPLEFT',60,-37)
+        p.distance=p.content:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall'); p.distance:SetPoint('TOP',0,-69)
+        p.petHeal=p.content:CreateFontString(nil,'OVERLAY','GameFontNormalLarge');p.petHeal:SetPoint('TOP',0,-91);p.petHeal:SetWidth(221);p.petHeal:SetJustifyH('CENTER');p.petHeal:SetTextColor(1,0.2,0.15)
+        p.petDetails=p.content:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall'); p.petDetails:SetPoint('TOPLEFT',12,-96); p.petDetails:SetWidth(221); p.petDetails:SetJustifyH('LEFT')
         p:SetScript('OnDragStart',function() if IsShiftKeyDown() and not InCombatLockdown() then p:StartMoving() end end)
         p:SetScript('OnDragStop',function()
             p:StopMovingOrSizing()
@@ -390,11 +413,12 @@ function F.UpdateRangeWindow()
         end)
         p:SetScript('OnEnter',function()
             GameTooltip:SetOwner(p,'ANCHOR_RIGHT'); GameTooltip:SetText('Hunter range')
-            GameTooltip:AddLine('Right-click: settings. Shift + left-drag to move outside combat. /ht range toggles this window.',1,1,1,true)
+            GameTooltip:AddLine('Drag the bottom-right corner to resize and fit text. Right-click: settings. Shift + left-drag to move outside combat. /ht range toggles this window.',1,1,1,true)
             GameTooltip:AddLine('Checks Auto Shot range; does not check line of sight, ammunition, or cooldowns.',0.7,0.7,0.7,true)
             GameTooltip:AddLine('Pet warning uses Mend Pet range. Line of sight and healing resources are not checked.',0.7,0.7,0.7,true);GameTooltip:Show()
         end)
         p:SetScript('OnLeave',function() GameTooltip:Hide() end)
+        if F.SetupRangeSizing then F.SetupRangeSizing(p) end
     end
     local p=F.rangeWindow
     if type(p.renderState)~='table' then p.renderState={} end
@@ -425,7 +449,16 @@ function F.UpdateRangeWindow()
         if portrait then portraitVisible=timed('range render: portrait',renderPortrait,p,cache,changed,exists,guid,name,now) end
         details=F.RangeTargetDetails(guid)
     end
-    local heal=F.PetHealRangeWarning()
+    local heal,hr,hg,hb
+    if s.showPetHealStatus then
+        local state=F.PetHealRangeState()
+        if state==true then heal='Mend Pet: In range';hr,hg,hb=0.2,1,0.3
+        elseif state==false then heal='Mend Pet: Out of range';hr,hg,hb=1,0.2,0.15
+        elseif query(UnitExists,'pet')==true and query(UnitIsDeadOrGhost,'pet')==false then
+            heal='Mend Pet: Range unknown';hr,hg,hb=0.7,0.7,0.7
+        end
+    else heal=F.PetHealRangeWarning();hr,hg,hb=1,0.2,0.15 end
+    if heal and changed('healColor',table.concat({hr,hg,hb},':')) then ui('petHeal.SetTextColor',p.petHeal,'SetTextColor',hr,hg,hb) end
     local text,r,g,b=F.TargetRangeStatus()
     local muted=F.rangeNonEnemy and true or false
     local distance=s.showDistance and F.TargetDistanceEstimate(text) or ''

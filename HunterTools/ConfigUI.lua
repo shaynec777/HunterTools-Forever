@@ -154,7 +154,7 @@ function F.OpenRangeSettings()
     if InCombatLockdown() then F.Print('Open settings after combat.'); return end
     F.HideConfigPages()
     if not F.rangeSettingsPanel then
-        local p=panel('HunterToolsRangeSettings','Range settings',460,390); F.rangeSettingsPanel=p
+        local p=panel('HunterToolsRangeSettings','Range settings',460,600); F.rangeSettingsPanel=p
         local help=p:CreateFontString(nil,'OVERLAY','GameFontHighlight')
         help:SetPoint('TOPLEFT',30,-60); help:SetWidth(400)
         help:SetText('Range only hides target identity and animal details while keeping range readouts and your Mend Pet warning. Your individual choices are kept. Non-enemies are gray; Shift-drag moves this window outside combat.')
@@ -177,7 +177,18 @@ function F.OpenRangeSettings()
             F.RangeSettings().measuredDistance=measured:GetChecked() and true or false;F.UpdateRangeWindow()
         end)
         local note=p:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');note:SetPoint('TOPLEFT',30,-269);note:SetWidth(400);note:SetText('Off by default. Falls back to range estimates. Straight-line distance can differ from attack range on large targets.')
-        local reset=CreateFrame('Button',nil,p,'UIPanelButtonTemplate'); reset:SetSize(180,26); reset:SetPoint('BOTTOM',0,65); reset:SetText('Reset window position')
+        for i,spec in ipairs({{'showPetHealStatus','Mend Pet status line (green in range, red out of range)'},{'autoSize','Automatically size window to content'}}) do
+            local key=spec[1];local c=CreateFrame('CheckButton',nil,p,'UICheckButtonTemplate');c:SetPoint('TOPLEFT',25,-305-(i-1)*36);p.checks[key]=c
+            local label=c:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');label:SetPoint('LEFT',c,'RIGHT',2,0);label:SetText(spec[2])
+            c:SetScript('OnClick',function()
+                if key=='autoSize' then F.SetRangeAutoSize(c:GetChecked() and true or false)
+                elseif not InCombatLockdown() then F.RangeSettings()[key]=c:GetChecked() and true or false;F.UpdateRangeWindow() end
+                c:SetChecked(F.RangeSettings()[key])
+            end)
+        end
+        local fixedNote=p:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');fixedNote:SetPoint('TOPLEFT',30,-385);fixedNote:SetWidth(400);fixedNote:SetText('Drag the range window\'s bottom-right corner to resize; enabled content scales to fit. Automatic sizing uses original text sizes. The status line replaces the warning-only line.')
+        local original=CreateFrame('Button',nil,p,'UIPanelButtonTemplate');original:SetSize(220,24);original:SetPoint('TOP',0,-462);original:SetText('Restore original size & text');original:SetScript('OnClick',function() if F.ResetRangeSizing() then p.checks.autoSize:SetChecked(true) end end)
+        local reset=CreateFrame('Button',nil,p,'UIPanelButtonTemplate'); reset:SetSize(180,26); reset:SetPoint('TOP',0,-500); reset:SetText('Reset window position')
         reset:SetScript('OnClick',function()
             if InCombatLockdown() then return end
             local s=F.RangeSettings(); s.x=0; s.y=-230
@@ -186,7 +197,7 @@ function F.OpenRangeSettings()
         local back=CreateFrame('Button',nil,p,'UIPanelButtonTemplate'); back:SetSize(160,26); back:SetPoint('BOTTOM',0,25); back:SetText('Back to tools'); back:SetScript('OnClick',F.OpenConfig)
     end
     for key,c in pairs(F.rangeSettingsPanel.checks) do c:SetChecked(F.RangeSettings()[key]) end
-    if F.FinishMenu then F.FinishMenu(F.rangeSettingsPanel,460,390) end
+    if F.FinishMenu then F.FinishMenu(F.rangeSettingsPanel,460,600) end
     F.rangeSettingsPanel:Show()
 end
 function F.OpenInstanceSettings()
@@ -265,7 +276,7 @@ function F.OpenRangeDetailsSettings()
         end
         p.only=check('Range only',25,-100,function() return F.RangeSettings().rangeOnly end,function(v) F.SetRangeOnly(v) end)
         text('Window parts',28,-145,280,'GameFontNormal')
-        for i,spec in ipairs({{'showTargetName','Target name'},{'showPortrait','Target portrait'},{'showStatus','Attack-range status'},{'showDistance','Distance readout'},{'showPetHealRange','Mend Pet range warning'},{'measuredDistance','Measured distance (when available)'}}) do
+        for i,spec in ipairs({{'showTargetName','Target name'},{'showPortrait','Target portrait'},{'showStatus','Attack-range status'},{'showDistance','Distance readout'},{'showPetHealRange','Mend Pet range warning'},{'showPetHealStatus','Mend Pet status (green/red)'},{'measuredDistance','Measured distance (when available)'}}) do
             local key=spec[1];p.windowChecks[key]=check(spec[2],25,-172-(i-1)*30,function() return F.RangeSettings()[key] end,function(v) F.RangeSettings()[key]=v end)
         end
         text('Range only keeps the range checkboxes above in effect. Unchecking every available part hides the window; /ht still opens settings. Your previous choices return when Range only is off.',28,-380,285)

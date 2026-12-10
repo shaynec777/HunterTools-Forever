@@ -6,6 +6,13 @@ HunterTools Forever keeps growing thanks to the many great suggestions we've rec
 
 ## New features and changes
 
+### 3.2.52 - range-window sizing and Mend Pet status
+
+- **Resize to suit you:** drag the bottom-right corner; enabled content scales proportionally to fit your chosen size. Size and mode survive reload.
+- **Your choice of sizing:** keep automatic content sizing, or turn it off. **Restore original size & text** returns to automatic sizing and original text sizes without clearing detail choices or the window position.
+- **Mend Pet status:** an optional, centered line stays green in range, red out of range and gray when unknown. It replaces the warning-only line while enabled; its row stays stable as range changes.
+- **Clearer settings:** corrected range-page dimensions and separated reset buttons prevent overlapping controls.
+
 ### 3.2.49 - saved characters and shared cleanup
 
 - **Saved character profiles:** HunterTools keeps account-backed profiles identified by character and Forever ruleset, retaining legacy settings during migration.

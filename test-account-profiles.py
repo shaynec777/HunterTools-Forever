@@ -3,7 +3,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'.test-tools'))
 from lupa.lua51 import LuaRuntime
 
-for name, version in (("HunterTools", "3.2.49"),):
+for name, version in (("HunterTools", "3.2.52"),):
     root = Path(__file__).resolve().parent / name
     lua = LuaRuntime()
     addon = lua.table()
