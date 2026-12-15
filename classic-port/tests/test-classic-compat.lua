@@ -48,6 +48,8 @@ UnitGUID=function() return 'Pet-0-1' end;UnitName=function() return 'The Rake' e
 NUM_TOTAL_EQUIPPED_BAG_SLOTS=0
 local foods={{itemID=3173,stackCount=5},{itemID=5469,stackCount=3}}
 C_Container={GetContainerNumSlots=function() return #foods end,GetContainerItemInfo=function(_,i) return foods[i] end}
+UnitGUID=UnitGUID or function() return nil end
+assert(loadfile('source/HunterToolsClassic/AccountProfiles.lua'))('HunterToolsClassic',F)
 assert(loadfile('source/HunterToolsClassic/Core.lua'))('HunterToolsClassic',F)
 F.LoadSettings()
 assert(F.FindFood().id==5469 and F.foodCount==8,'default low-to-high must choose Strider Meat')

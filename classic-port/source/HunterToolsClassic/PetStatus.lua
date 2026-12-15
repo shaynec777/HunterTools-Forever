@@ -12,7 +12,7 @@ end
 local function number(v) return type(v)=='number' and v==v and math.abs(v)<1e12 end
 local function text(v) return type(v)=='string' and v:find('%S') and v or nil end
 F.petStatusFields={
-    {'identity','Level and family'},{'role','Pet role'},{'health','Health'},{'focus','Focus'},
+    {'identity','Level and family'},{'role','Pet role'},{'health','Health'},{'focus','Focus'},{'xp','Experience'},
     {'happiness','Happiness and damage modifier'},{'loyalty','Loyalty and trend'},
     {'training','Training points'},{'abilities','Learned abilities'},{'diet','Diet'},{'food','Food supply and next food'},
     {'feeding','Feeding status'},{'lastFeed','Last successful feeding'},
@@ -23,6 +23,7 @@ function F.PetStatusSettings()
     for key,default in pairs({enabled=false,tooltipEnabled=true,locked=false}) do
         if type(s[key])~='boolean' then s[key]=default end
     end
+    if not number(s.scale) or s.scale<0.5 or s.scale>2 then s.scale=1 end
     for key,default in pairs({x=270,y=-160}) do
         if not number(s[key]) or math.abs(s[key])>10000 then s[key]=default end
     end
@@ -37,6 +38,18 @@ end
 local function resource(current,maximum)
     if not number(current) or not number(maximum) or current<0 or maximum<=0 then return 'Unavailable' end
     return ('%d / %d (%d%%)'):format(current,maximum,math.floor(current/maximum*100+0.5))
+end
+-- Read the native pet XP directly; never infer XP from player gains/rested XP.
+function F.PetExperienceData()
+    if InCombatLockdown() then return 'Unavailable',0,1 end
+    local current,maximum=query(GetPetExperience)
+    if number(current) and number(maximum) and current>=0 and maximum>0 then
+        return resource(current,maximum),math.min(current,maximum),maximum
+    end
+    local petLevel,playerLevel=query(UnitLevel,'pet'),query(UnitLevel,'player')
+    if number(current) and number(maximum) and maximum==0 and number(petLevel) and number(playerLevel)
+        and petLevel>0 and petLevel>=playerLevel then return 'At your level',0,1 end
+    return 'Unavailable',0,1
 end
 function F.CurrentPetAbilities()
     if InCombatLockdown() then return 'Unavailable during combat' end
@@ -84,6 +97,7 @@ function F.PetStatusData()
     local hp,maxHP=query(UnitHealth,'pet'),query(UnitHealthMax,'pet')
     local focus,maxFocus=query(UnitPower,'pet',2),query(UnitPowerMax,'pet',2)
     d.health=resource(hp,maxHP);d.focus=resource(focus,maxFocus)
+    d.xp,d.xpValue,d.xpMax=F.PetExperienceData()
     d.hp=number(hp) and hp or nil;d.maxHP=number(maxHP) and maxHP>0 and maxHP or nil
     d.focusValue=number(focus) and focus or nil;d.maxFocus=number(maxFocus) and maxFocus>0 and maxFocus or nil
     local petInfo=F.ClassicPetInfo or {}
@@ -132,7 +146,52 @@ function F.PetStatusData()
     end
     return d
 end
-local labels={identity='Pet',role='Role',health='Health',focus='Focus',happiness='Happiness',loyalty='Loyalty',training='Training',abilities='Learned abilities',diet='Diet',food='Food',feeding='Feeding',lastFeed='Last fed'}
+local labels={identity='Pet',role='Role',health='Health',focus='Focus',xp='XP',happiness='Happiness',loyalty='Loyalty',training='Training',abilities='Learned abilities',diet='Diet',food='Food',feeding='Feeding',lastFeed='Last fed'}
+-- Display-only values may be secret. Never format, compare, cache or do math on
+-- them in Lua; the native StatusBar and FontString setters accept them directly.
+local function displayValue(fn,...)
+    if type(fn)~='function' then return nil,false end
+    local ok,value=pcall(fn,...)
+    if not ok then return nil,false end
+    if safe(value) and (not number(value) or value<0) then return nil,false end
+    return value,true
+end
+function F.UpdatePetStatusResourceBars(panel)
+    local settings=F.PetStatusSettings()
+    local exists=query(UnitExists,'pet')==true
+    for _,spec in ipairs({{panel.health,'health',UnitHealth,UnitHealthMax},
+        {panel.focus,'focus',UnitPower,UnitPowerMax,2}}) do
+        local bar,key=spec[1],spec[2]
+        if settings.windowFields[key] and exists then
+            local current,currentOK,maximum,maximumOK
+            if key=='health' then
+                current,currentOK=displayValue(spec[3],'pet')
+                maximum,maximumOK=displayValue(spec[4],'pet')
+            else
+                current,currentOK=displayValue(spec[3],'pet',spec[5])
+                maximum,maximumOK=displayValue(spec[4],'pet',spec[5])
+            end
+            if maximumOK and safe(maximum) and maximum<=0 then maximumOK=false end
+            local displayed=false
+            if currentOK and maximumOK then
+                displayed=pcall(function()
+                    bar:SetMinMaxValues(0,maximum)
+                    bar:SetValue(current)
+                    if safe(current) and safe(maximum) then
+                        bar.label:SetText(labels[key]..': '..resource(current,maximum))
+                    else
+                        bar.label:SetFormattedText(labels[key]..': %d / %d',current,maximum)
+                    end
+                end)
+            end
+            if not displayed then
+                bar:SetMinMaxValues(0,1);bar:SetValue(0)
+                bar.label:SetText(labels[key]..': Unavailable')
+            end
+            bar:Show()
+        else bar:Hide() end
+    end
+end
 function F.PetStatusLines(data,fields)
     if data.paused then return {{'Combat','Updates paused until combat ends'}} end
     if data.missing then return {{'Pet','Summon a hunter pet to see its status'}} end
@@ -159,14 +218,38 @@ local function petTipLine(tooltip,label,value)
     local text=value and ('|cffffd580'..label..':|r '..value) or label
     tooltip:AddLine(text,r,g,b,true)
 end
+-- Restricted resource numbers stay local and go straight to a native font
+-- formatter. Do not concatenate, compare, cache or serialize those values.
+local function petResourceTip(tooltip,label,key)
+    local current,currentOK,maximum,maximumOK
+    if key=='health' then
+        current,currentOK=displayValue(UnitHealth,'pet');maximum,maximumOK=displayValue(UnitHealthMax,'pet')
+    else
+        current,currentOK=displayValue(UnitPower,'pet',2);maximum,maximumOK=displayValue(UnitPowerMax,'pet',2)
+    end
+    if not currentOK or not maximumOK or (safe(maximum) and maximum<=0) then return false end
+    if safe(current) and safe(maximum) then petTipLine(tooltip,label,resource(current,maximum));return true end
+    petTipLine(tooltip,label,'Unavailable')
+    local name=query(tooltip.GetName,tooltip)
+    local count=query(tooltip.NumLines,tooltip)
+    if type(name)=='string' and number(count) then
+        local font=_G[name..'TextLeft'..count]
+        if font and type(font.SetFormattedText)=='function' then
+            pcall(font.SetFormattedText,font,'|cffffd580'..label..':|r %d / %d',current,maximum)
+        end
+    end
+    return true
+end
 function F.AddPetStatusTip(tooltip,data,heading)
     if not F.db or not F.PetStatusSettings().tooltipEnabled then return end
     if tooltip.HunterToolsClassicPetTipAdded then return end
     tooltip.HunterToolsClassicPetTipAdded=true
     tooltip:AddLine(' ')
     tooltip:AddLine(heading or 'HunterTools Classic pet status',1,0.82,0)
-    for _,line in ipairs(F.PetStatusLines(data or F.PetStatusData(),F.PetStatusSettings().tooltipFields)) do
-        petTipLine(tooltip,line[1],line[2])
+    data=data or F.PetStatusData()
+    for _,line in ipairs(F.PetStatusLines(data,F.PetStatusSettings().tooltipFields)) do
+        local resourceLine=(line[3]=='health' or line[3]=='focus') and not data.paused and not data.missing
+        if not resourceLine or not petResourceTip(tooltip,line[1],line[3]) then petTipLine(tooltip,line[1],line[2]) end
     end
 end
 local function unitTip(tooltip)
@@ -184,22 +267,23 @@ if GameTooltip and GameTooltip.HookScript then
         GameTooltip:HookScript('OnTooltipSetUnit',unitTip)
     end
 end
+function F.ApplyPetStatusScale()
+    if InCombatLockdown() then return end
+    local p=F.petStatusWindow;local s=F.PetStatusSettings()
+    if not p or p.appliedScale==s.scale then return end
+    p:SetScale(s.scale);p.appliedScale=s.scale
+    p:ClearAllPoints();p:SetPoint('CENTER',UIParent,'CENTER',s.x/s.scale,s.y/s.scale)
+end
+function F.SetPetStatusScale(value)
+    if InCombatLockdown() then return end
+    if not number(value) then return end
+    F.PetStatusSettings().scale=math.max(0.5,math.min(2,value))
+    F.ApplyPetStatusScale()
+end
 function F.ResetPetStatusPosition()
     if InCombatLockdown() then return end
     local s=F.PetStatusSettings();s.x=270;s.y=-160
-    if F.petStatusWindow then F.petStatusWindow:ClearAllPoints(); F.petStatusWindow:SetPoint('CENTER',UIParent,'CENTER',s.x,s.y) end
-end
-local function updateResourceBars(p,s)
-    local exists=query(UnitExists,'pet')
-    for _,spec in ipairs({{p.health,'health',UnitHealth,UnitHealthMax},{p.focus,'focus',UnitPower,UnitPowerMax,2}}) do
-        local b,key=spec[1],spec[2]
-        if s.windowFields[key] and exists then
-            local current,maximum=query(spec[3],'pet',spec[5]),query(spec[4],'pet',spec[5])
-            b:SetMinMaxValues(0,number(maximum) and maximum>0 and maximum or 1)
-            b:SetValue(number(current) and current or 0)
-            b.label:SetText(labels[key]..': '..resource(current,maximum));b:Show()
-        else b:Hide() end
-    end
+    if F.petStatusWindow then F.petStatusWindow:ClearAllPoints(); F.petStatusWindow:SetPoint('CENTER',UIParent,'CENTER',s.x/s.scale,s.y/s.scale) end
 end
 function F.UpdatePetStatusWindow()
     if not F.db then return end
@@ -208,7 +292,8 @@ function F.UpdatePetStatusWindow()
         if F.petStatusWindow and F.petStatusWindow:IsShown() then
             local p=F.petStatusWindow
             if p.combatPaused~=true then p.details:SetText('Combat: updates paused until combat ends');p.combatPaused=true;p.statusBuiltAt=nil end
-            F.petStatusWindow.health:Hide();F.petStatusWindow.focus:Hide()
+            if s.enabled then F.UpdatePetStatusResourceBars(F.petStatusWindow)
+            else F.petStatusWindow:Hide() end
         end
         return
     end
@@ -227,12 +312,12 @@ function F.UpdatePetStatusWindow()
             local bg=b:CreateTexture(nil,'BACKGROUND');bg:SetAllPoints();bg:SetColorTexture(0.1,0.1,0.1,0.8)
             b.label=b:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');b.label:SetPoint('CENTER');return b
         end
-        p.health=bar({0.2,0.75,0.25});p.focus=bar({0.9,0.5,0.15})
+        p.health=bar({0.2,0.75,0.25});p.focus=bar({0.9,0.5,0.15});p.xp=bar({0.55,0.3,0.85})
         p.details=p:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');p.details:SetWidth(286);p.details:SetJustifyH('LEFT');p.details:SetSpacing(4)
         p:SetScript('OnDragStart',function() if IsShiftKeyDown() and not InCombatLockdown() and not F.PetStatusSettings().locked then p:StartMoving() end end)
         p:SetScript('OnDragStop',function()
             p:StopMovingOrSizing();if InCombatLockdown() then return end
-            local x,y=p:GetCenter();local px,py=UIParent:GetCenter();local settings=F.PetStatusSettings();settings.x=x-px;settings.y=y-py
+            local x,y=p:GetCenter();local px,py=UIParent:GetCenter();local settings=F.PetStatusSettings();settings.x=x*settings.scale-px;settings.y=y*settings.scale-py
         end)
         p:SetScript('OnMouseUp',function(_,button) if button=='RightButton' then F.OpenConfig() end end)
         p:SetScript('OnEnter',function()
@@ -244,7 +329,8 @@ function F.UpdatePetStatusWindow()
         p:SetScript('OnHide',function() GameTooltip:Hide() end)
     end
     local p=F.petStatusWindow
-    updateResourceBars(p,s)
+    F.ApplyPetStatusScale()
+    F.UpdatePetStatusResourceBars(p)
     local now=query(GetTime)
     local guid=query(UnitGUID,'pet');local exists=query(UnitExists,'pet')
     local signature={}
@@ -257,6 +343,10 @@ function F.UpdatePetStatusWindow()
         p:Show();return
     end
     local d=F.PetStatusData()
+    if s.windowFields.xp and not d.missing then
+        p.xp:SetMinMaxValues(0,d.xpMax or 1);p.xp:SetValue(d.xpValue or 0)
+        p.xp.label:SetText('XP: '..(d.xp or 'Unavailable'));p.xp:Show()
+    else p.xp:Hide() end
     p.statusBuiltAt=number(now) and now or nil;p.statusGUID=guid;p.statusExists=exists
     p.statusSignature=signature;p.statusFoodScan=F.foodScanAt;F.petStatusDataDirty=nil
     local resumed=p.combatPaused==true;p.combatPaused=nil
@@ -268,13 +358,13 @@ function F.UpdatePetStatusWindow()
         p.portrait:Show()
     else p.portrait:Hide();p.portraitReady=nil end
     local y=62
-    for _,spec in ipairs({{p.health,'health'},{p.focus,'focus'}}) do
+    for _,spec in ipairs({{p.health,'health'},{p.focus,'focus'},{p.xp,'xp'}}) do
         local b,key=spec[1],spec[2]
         if s.windowFields[key] and not d.missing then
             if b.statusY~=y then b:ClearAllPoints();b:SetPoint('TOPLEFT',12,-y);b.statusY=y end;y=y+23
         else b:Hide() end
     end
-    local fields={};for k,v in pairs(s.windowFields) do fields[k]=v end;fields.health=false;fields.focus=false
+    local fields={};for k,v in pairs(s.windowFields) do fields[k]=v end;fields.health=false;fields.focus=false;fields.xp=false
     local lines={}
     for _,line in ipairs(F.PetStatusLines(d,fields)) do
         local label,value=line[1],line[2]

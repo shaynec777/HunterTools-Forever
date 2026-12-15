@@ -1,3 +1,4 @@
+GetRealmName=function() return 'Example' end
 local F={};local frames={};local callbacks={}
 local function widget(name)
     local w={name=name,scripts={},attributes={},shown=false,text=''}
@@ -59,7 +60,6 @@ C_Timer={NewTicker=function(_,fn) callbacks[#callbacks+1]=fn;return {} end,After
 C_EventUtils={IsEventValid=function() return true end}
 Enum={SpellBookSpellBank={Player=0,Pet=1}}
 HunterToolsDB={sentinel='Forever settings'}
-FeedomaticTooDB={sentinel='legacy settings'}
 local toc=assert(io.open('source/HunterToolsClassic/HunterToolsClassic.toc'))
 for line in toc:lines() do
     line=line:gsub('\r$','')
@@ -70,12 +70,11 @@ toc:close()
 for _,frame in ipairs(frames) do
     if frame.scripts.OnEvent then frame.scripts.OnEvent(frame,'ADDON_LOADED','HunterToolsClassic') end
 end
-assert(F.supported==true and F.db==HunterToolsClassicDB)
+assert(F.supported==true and F.db==F.LoadAccountProfile())
 assert(F.db.sentinel==nil and HunterToolsDB.sentinel=='Forever settings')
-assert(FeedomaticTooDB.sentinel=='legacy settings')
 assert(F.db.foodOrder=='low')
-assert(SlashCmdList.HUNTERTOOLSCLASSIC and SLASH_HUNTERTOOLSCLASSIC5=='/htc')
-assert(not SlashCmdList.FEEDOMATICTOO)
+assert(SlashCmdList.HUNTERTOOLSCLASSIC and SLASH_HUNTERTOOLSCLASSIC1=='/ht' and SLASH_HUNTERTOOLSCLASSIC2=='/huntertools' and SLASH_HUNTERTOOLSCLASSIC3=='/htc')
+assert(not SlashCmdList.HUNTERTOOLSFOREVER)
 assert(F.GetState()=='hidden')
 for _,fn in ipairs(callbacks) do fn() end
 F.OpenConfig();assert(F.configPanel.shown)

@@ -7,14 +7,14 @@ end
 
 function F.InstanceEffects()
     if InCombatLockdown() then return nil end
-    local growl,pack=spellName(6795),spellName(13159)
-    local growlOn=false
+    local growl,pack=(spellName(2649) or spellName(6795)),spellName(13159)
+    local growlOn=false;local growlSlot
     if growl and GetPetActionInfo then
         for slot=1,(NUM_PET_ACTION_SLOTS or 10) do
             local name,_,token,_,allowed,enabled=GetPetActionInfo(slot)
             if safe(name) and safe(token) and safe(allowed) and safe(enabled) then
                 if token and type(name)=='string' then name=_G[name] end
-                if name==growl and allowed and enabled then growlOn=true end
+                if name==growl and allowed and enabled then growlOn=true;growlSlot=slot end
             end
         end
     end
@@ -25,7 +25,7 @@ function F.InstanceEffects()
         -- Another hunter's Pack cannot be cancelled by this player.
         packOn=aura.sourceUnit=='player'
     end
-    return {growl=growl,pack=pack,growlOn=growlOn,packOn=packOn}
+    return {growl=growl,pack=pack,growlOn=growlOn,growlSlot=growlSlot,packOn=packOn}
 end
 
 function F.InstanceEffectMacro(e,which)
@@ -52,15 +52,27 @@ function F.BuildInstancePrompt()
     p.message:SetPoint('TOPLEFT',25,-55); p.message:SetWidth(470)
     p.buttons={}
     for i,spec in ipairs({{'growl','Disable Growl'}}) do
-        local b=CreateFrame('Button',nil,p,'SecureActionButtonTemplate,UIPanelButtonTemplate')
-        b:SetSize(145,26); b:SetPoint('BOTTOMLEFT',25+(i-1)*160,60)
-        b:SetText(spec[2]); b:RegisterForClicks('LeftButtonUp'); b:SetAttribute('useOnKeyDown',false)
-        b:SetAttribute('type','macro'); p.buttons[spec[1]]=b
-        local choice=spec[1]
-        b:SetScript('PostClick',function()
+        -- Delegate through Blizzard's secure click action to the real pet-bar
+        -- button. Remapping to RightButton selects autocast, never casts Growl.
+        local b=CreateFrame('Button',nil,p,'UIPanelButtonTemplate,SecureActionButtonTemplate')
+        b:SetSize(145,26);b:SetPoint('BOTTOMLEFT',25+(i-1)*160,60);b:SetText(spec[2])
+        b:RegisterForClicks('LeftButtonDown','LeftButtonUp')
+        b:SetAttribute('useOnKeyDown',false)
+        b:SetAttribute('unit','pet')
+        b:SetAttribute('*helpbutton1','RightButton')
+        b:SetAttribute('*harmbutton1','RightButton')
+        p.buttons[spec[1]]=b
+        b:SetScript('PreClick',function(self,button)
             if InCombatLockdown() then return end
-            -- Let the client report the result before redrawing the choices.
-            F.instanceCheckAt=GetTime()+0.5
+            local e=button=='LeftButton' and F.InstanceEffects()
+            local delegate=e and e.growlOn and e.growlSlot and _G['PetActionButton'..e.growlSlot]
+            self:SetAttribute('type',delegate and 'click' or nil)
+            self:SetAttribute('clickbutton',delegate or nil)
+        end)
+        b:SetScript('PostClick',function(_,button,down)
+            if button~='LeftButton' or down or InCombatLockdown() then return end
+            F.instanceGrowlAttemptAt=GetTime()+0.75
+            F.instanceCheckAt=GetTime()+0.25
         end)
     end
     local keep=CreateFrame('Button',nil,p,'UIPanelButtonTemplate')
@@ -74,6 +86,7 @@ function F.BuildInstancePrompt()
 end
 
 function F.QueueInstanceCheck()
+    F.instanceGrowlAttemptAt=nil
     F.instanceEntryEffects=nil
     F.instanceAspectRequest=nil
     F.aspectMissingSince=nil
@@ -132,9 +145,12 @@ function F.CheckInstancePrompt()
     if e.growlOn then table.insert(effects,(F.ReminderPetName() or 'Your pet').."'s Growl autocast") end
     if e.packOn then table.insert(effects,'your Aspect of the Pack') end
     p.message:SetText(table.concat(effects,' and ')..' is on. Disable Growl autocast for this dungeon or raid?')
+    if F.instanceGrowlAttemptAt and GetTime()>=F.instanceGrowlAttemptAt then
+        p.message:SetText('Growl is still on. Right-click Growl on the pet action bar to disable it, or choose Keep Growl on.')
+    end
     for which,b in pairs(p.buttons) do
         local macro=F.InstanceEffectMacro(e,which)
-        b:SetAttribute('macrotext',macro)
+        -- Classic uses the native pet-action click instead of macrotext.
         b:SetShown(macro~='' and (which~='both' or (e.growlOn and e.packOn)))
     end
     p:Show()

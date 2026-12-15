@@ -1,13 +1,17 @@
 ## Interface: 11509
 ## Title: HunterTools Classic
 ## Author: Gideon (original engine); OpenAI Codex (adaptation and enhancements)
-## Version: 3.2.18
+## Version: 3.2.58
 ## Notes: Hunter tools, each individually enabled or disabled: feeding, ammo, range, pet status and animal tooltips.
+## SavedVariables: HunterToolsClassicAccountDB
 ## SavedVariablesPerCharacter: HunterToolsClassicDB
+AccountProfiles.lua
 ClassicCompat.lua
 Core.lua
 Performance.lua
 MenuStyle.lua
+CommonControls.lua
+MinimapLauncher.lua
 Foods.lua
 QuestFood.lua
 SpecialFood.lua
@@ -26,6 +30,7 @@ WeaponCompareUI.lua
 RangedWeaponData.lua
 RangedWeapons.lua
 AmmoUI.lua
+AmmoAutoEquip.lua
 FoodList.lua
 InstanceCheck.lua
 AspectReminder.lua
@@ -33,6 +38,7 @@ SpellDropdown.lua
 AspectButton.lua
 TrackingButton.lua
 ConfigUI.lua
+RangeSizing.lua
 Range.lua
 PetStatus.lua
 PetAlerts.lua
@@ -49,5 +55,6 @@ BeastJournalUI.lua
 MobFinder.lua
 PlayerFinder.lua
 TooltipSettings.lua
+ClassicSavedCharacters.lua
 SettingsNavigation.lua
 HunterToolsClassic.lua

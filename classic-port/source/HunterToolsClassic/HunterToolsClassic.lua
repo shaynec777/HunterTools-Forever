@@ -129,10 +129,9 @@ loader:SetScript('OnEvent',function(_,event,a,b,c)
         F.LoadSettings()
         F.ReplayPetAbilityLearning()
         SLASH_HUNTERTOOLSCLASSIC1='/ht'
-        SLASH_HUNTERTOOLSCLASSIC3='/fom'
-        SLASH_HUNTERTOOLSCLASSIC4='/huntertools'
-        SLASH_HUNTERTOOLSCLASSIC2='/feedomatictoo'
+        SLASH_HUNTERTOOLSCLASSIC2='/huntertools'
         SlashCmdList.HUNTERTOOLSCLASSIC=function(text)
+            if (text or ''):lower():match('^%s*deletealt%s*$') then F.OpenSavedCharacters();return end
             if (text or ''):lower():match('^%s*rangedebug%s*$') then F.DebugClassicRange();return end
             if (text or ''):lower():match('^%s*classicdebug%s*$') then F.ClassicDebug();return end
             local playerName=(text or ''):match('^%s*[Pp][Ll][Aa][Yy][Ee][Rr][Ff][Ii][Nn][Dd][Ee][Rr]%s+(.+)$')
@@ -177,7 +176,7 @@ loader:SetScript('OnEvent',function(_,event,a,b,c)
             F.Refresh()
         end
         if not F.IsClassicEra then F.Print('This build requires Classic Era, Hardcore or Season of Discovery.');return end
-        SLASH_HUNTERTOOLSCLASSIC5='/htc'
+        SLASH_HUNTERTOOLSCLASSIC3='/htc'
         F.supported=F.CheckAPIs()
         if not F.supported then F.Print('Required Classic Era APIs are unavailable.'); return end
         for _,e in ipairs({'PLAYER_ENTERING_WORLD','PLAYER_REGEN_ENABLED','BAG_UPDATE_DELAYED','PLAYER_EQUIPMENT_CHANGED',
@@ -207,7 +206,7 @@ loader:SetScript('OnEvent',function(_,event,a,b,c)
         or event=='BAG_UPDATE_DELAYED' or event=='ITEM_LOCK_CHANGED' or foodItem
         or event=='UNIT_PET' or event:match('^QUEST_')
     if inventoryChanged then
-        F.bagsDirty=true
+        if F.MarkFoodScanDirty then F.MarkFoodScanDirty(event=='BAG_UPDATE_DELAYED' or event=='ITEM_LOCK_CHANGED') else F.bagsDirty=true end
     end
     -- Locks and pet state do not change quest objectives or native bag flags.
     if event=='ADDON_LOADED' or event=='PLAYER_ENTERING_WORLD' or event=='BAG_UPDATE_DELAYED'

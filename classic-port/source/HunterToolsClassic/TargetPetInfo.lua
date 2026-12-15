@@ -30,7 +30,33 @@ function F.AnimalSettings()
     end
     return s
 end
--- Classic Era family roles.
+F.rangeAnimalFields={{'family','Family'},{'level','Level'},{'tameability','Tameability'},
+    {'location','Location'},{'role','Role'},{'abilities','Abilities'},{'learned','Learned / missing rank labels'},
+    {'familyTraining','Family training options'},{'diet','Diet'},{'food','Bag food counts'},
+    {'abilityReference','Ability reference'},{'dietReference','Diet reference'},
+    {'beastReference','Beast reference'},{'baseline','Classic baseline notice'}}
+function F.RangeAnimalSettings()
+    local old=F.AnimalSettings().target
+    if type(old.linesV1)~='table' then old.linesV1={} end
+    local lines=old.linesV1
+    local defaults={family=old.info,level=old.info,tameability=old.info,
+        location=old.info and old.location~=false,role=old.role,abilities=old.abilities,
+        learned=old.abilities and old.learned~=false,familyTraining=old.abilities and old.familyTraining~=false,
+        diet=old.diet,food=old.food,abilityReference=old.abilities and old.abilityReference~=false,
+        dietReference=(old.diet or old.food) and old.dietReference~=false,
+        beastReference=old.info and old.beastReference~=false,
+        baseline=(old.abilities or old.diet or old.food) and old.baseline~=false}
+    for _,field in ipairs(F.rangeAnimalFields) do local key=field[1];if type(lines[key])~='boolean' then lines[key]=defaults[key]==true end end
+    return lines
+end
+function F.SetRangeAnimalGroup(key,value)
+    local old=F.AnimalSettings().target;old[key]=value==true
+    if type(old.linesV1)~='table' then return end
+    local groups={info={'family','level','tameability','location','beastReference'},role={'role'},
+        abilities={'abilities','learned','familyTraining','abilityReference'},diet={'diet','dietReference'},food={'food'}}
+    for _,line in ipairs(groups[key] or {}) do old.linesV1[line]=value==true end
+end
+-- Traditional Classic roles; not a claim about Classic's modified family stats.
 local roles={Bat='Offensive',Bear='Defensive',Boar='Defensive',Cat='Offensive',
     ['Carrion Bird']='General (balanced)',Crab='Defensive',Crocolisk='Defensive',
     Gorilla='Defensive',Hyena='General (balanced)',Owl='Offensive',Raptor='Offensive',
@@ -41,48 +67,89 @@ function F.PetRole(family)
     if current and current.role then return current.role..' (Petopia Classic)' end
     return family and roles[family] and (roles[family]..' (Classic baseline)') or 'Unknown'
 end
-local foodCache={}
-function F.AnimalFoodCounts(diet,level)
-    if type(diet)~='string' then return 'Diet unknown; counts unavailable.' end
-    local cacheKey=diet..':'..tostring(level)
-    local now=GetTime and GetTime() or 0
-    local cached=foodCache[cacheKey]
-    if cached and now-cached.at<2 then return cached.text end
-    local counts,usable={},0
-    for kind in diet:gmatch('[^,]+') do counts[kind:match('^%s*(.-)%s*$')]=0 end
-    local pending,unclassified=false,false
-    if not C_Container or not C_Item then return 'Inventory information unavailable.' end
+local foodCache,inventoryCache={},nil
+F.characterContextResets=F.characterContextResets or {}
+table.insert(F.characterContextResets,function() foodCache={};inventoryCache=nil end)
+function F.AnimalFoodInventory()
+    local now=query(GetTime)
+    if type(now)~='number' then now=0 end
+    if inventoryCache and now>=inventoryCache.at and now-inventoryCache.at<(inventoryCache.pending and 2 or 30) then return inventoryCache end
+    foodCache={}
+    local result={at=now,items={},pendingIDs={},pending=false,unclassified=false}
+    if not C_Container or not C_Item then result.unavailable=true;return result end
     for bag=0,(NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4) do
         local slots=query(C_Container.GetContainerNumSlots,bag)
-        if type(slots)~='number' or (bag==0 and slots==0) then pending=true;slots=0 end
+        if type(slots)~='number' or slots<0 or (bag==0 and slots==0) then result.pending=true;slots=0 end
         for slot=1,slots do
             local item=query(C_Container.GetContainerItemInfo,bag,slot)
             if type(item)=='table' then
                 local id,count=item.itemID,item.stackCount
                 if safe(id) and safe(count) and type(id)=='number' and type(count)=='number' and count>0 then
                     local kind=F.petFoodTypes and F.petFoodTypes[id]
-                    if kind and counts[kind] then
-                        counts[kind]=counts[kind]+count
-                        local name,_,_,foodLevel=query(C_Item.GetItemInfo,id)
-                        if not safe(name) or not name or not safe(foodLevel) or type(foodLevel)~='number' then pending=true
-                        elseif type(level)=='number' and level>0 and foodLevel>=level-30 then usable=usable+count end
-                    elseif not kind and F.foodCatalog and F.foodCatalog[id] then unclassified=true end
-                else pending=true end
+                    if kind then
+                        local row=result.items[id]
+                        if not row then
+                            local name,_,_,level=query(C_Item.GetItemInfo,id)
+                            if not name or type(level)~='number' then result.pending=true;result.pendingIDs[id]=true;level=nil end
+                            row={kind=kind,count=0,level=level};result.items[id]=row
+                        end
+                        row.count=row.count+count
+                    elseif F.foodCatalog and F.foodCatalog[id] then result.unclassified=true end
+                else result.pending=true end
             end
+        end
+    end
+    inventoryCache=result
+    return result
+end
+function F.AnimalFoodCounts(diet,level)
+    if type(diet)~='string' then return 'Diet unknown; counts unavailable.' end
+    local inventory=F.AnimalFoodInventory()
+    if inventory.unavailable then return 'Inventory information unavailable.' end
+    local cacheKey=diet..':'..tostring(level)
+    if foodCache[cacheKey] then return foodCache[cacheKey] end
+    local counts,usable={},0
+    for kind in diet:gmatch('[^,]+') do counts[kind:match('^%s*(.-)%s*$')]=0 end
+    for _,row in pairs(inventory.items) do
+        if counts[row.kind] then
+            counts[row.kind]=counts[row.kind]+row.count
+            if row.level and type(level)=='number' and level>0 and row.level>=level-30 then usable=usable+row.count end
         end
     end
     local parts={}
     for token in diet:gmatch('[^,]+') do local kind=token:match('^%s*(.-)%s*$');parts[#parts+1]=kind..' ('..(counts[kind] or 0)..')' end
     local result=table.concat(parts,', ')
     if type(level)=='number' and level>0 then result=result..'\nUsable food (Classic estimate): '..usable end
-    if pending or unclassified then result=result..'\nPartial count: '..(pending and 'item data loading; ' or '')..(unclassified and 'unclassified food in bags.' or 'retry after inventory settles.') end
-    foodCache[cacheKey]={at=now,text=result}
+    if inventory.pending or inventory.unclassified then result=result..'\nPartial count: '..(inventory.pending and 'item data loading; ' or '')..(inventory.unclassified and 'unclassified food in bags.' or 'retry after inventory settles.') end
+    local size=0;for _ in pairs(foodCache) do size=size+1 end
+    if size>=32 then foodCache={} end
+    foodCache[cacheKey]=result
     return result
+end
+function F.AnimalLore(unit)
+    if F.ReadBeastLore then return F.ReadBeastLore(unit) end
+    local diet,abilities
+    local tip=query(F.ClassicTooltip and F.ClassicTooltip.GetUnit,unit)
+    if type(tip)=='table' and safe(tip.lines) and type(tip.lines)=='table' then
+        for _,line in ipairs(tip.lines) do
+            local text=line.leftText
+            if safe(text) and type(text)=='string' then
+                local clean=text:gsub('|c%x%x%x%x%x%x%x%x',''):gsub('|r','')
+                local foods=clean:match('^[Dd]iet:%s*(.+)') or clean:match('^[Ff]ood [Tt]ypes?:%s*(.+)')
+                if foods then diet=foods end
+                local skills=clean:match('^[Aa]bilities:%s*(.+)') or clean:match('^[Pp]et [Aa]bilities:%s*(.+)')
+                if skills then abilities=skills end
+                if clean:match('[Rr]ank%s+%d+') and not skills then abilities=abilities and (abilities..'; '..clean) or clean end
+            end
+        end
+    end
+    return diet,abilities
 end
 function F.AnimalDetails(unit,s)
     if not s.enabled then return nil end
     local any=false;for _,field in ipairs(F.animalFields) do if s[field[1]] then any=true end end
     if s.location==true then any=true end
+    if s.independentLines then for _,field in ipairs(F.rangeAnimalFields) do if s[field[1]] then any=true end end end
     if not any or InCombatLockdown() then return nil end
     if not query(UnitExists,unit) then return nil end
     local family=query(UnitCreatureFamily,unit)
@@ -96,7 +163,7 @@ function F.AnimalDetails(unit,s)
     local record=F.BeastRecord and F.BeastRecord(npcID) or reference or (npcID and F.petCreatureDB and F.petCreatureDB[npcID])
     local hasFamily=type(family)=='string' and family~=''
     if not hasFamily and record and record.family then family=record.family;hasFamily=true end
-    -- Some units omit the creature family. Still show available reference information.
+    -- Missing family is normal for new Classic beasts. Still show available info.
     -- Unknown non-beasts must not receive animal details.
     if not hasFamily and not record then
         local creatureType=query(UnitCreatureType,unit)
@@ -107,7 +174,11 @@ function F.AnimalDetails(unit,s)
     local lines={}
     local level=query(UnitLevel,unit)
     if type(level)~='number' or level<1 then level=reference and reference.minLevel end
-    if s.info then
+    if s.independentLines then
+        if s.family then lines[#lines+1]='Family: '..family end
+        if s.level then lines[#lines+1]='Level: '..(type(level)=='number' and level>0 and tostring(level) or 'Unknown') end
+        if s.tameability then lines[#lines+1]='Tameability: '..(F.TameabilityText and F.TameabilityText(record) or record and record.tameable==true and 'Tameable (reference)' or record and record.tameable==false and 'Not tameable (reference)' or 'Unconfirmed') end
+    elseif s.info then
         lines[#lines+1]=family..(type(level)=='number' and level>0 and (' - level '..level) or '')
             ..(F.TameabilityText and (' ('..F.TameabilityText(record)..')') or record and record.tameable==true and ' (tameable: '..(record.sources and record.sources.tameable or 'Wowhead Classic')..')'
                 or record and record.tameable==false and ' (reference: not tameable)' or ' (tameability unconfirmed)')
@@ -115,33 +186,20 @@ function F.AnimalDetails(unit,s)
     if s.location~=false and (s.location==true or s.info) and record and record.zone then lines[#lines+1]='Location: '..record.zone end
     if s.role then lines[#lines+1]='Role: '..F.PetRole(family) end
     local diet,abilities
-    local tip=query(F.ClassicTooltip and F.ClassicTooltip.GetUnit,unit)
-    if safe(tip) and tip and safe(tip.lines) and tip.lines then
-        for _,line in ipairs(tip.lines) do
-            local text=line.leftText
-            if safe(text) and type(text)=='string' then
-                local clean=text:gsub('|c%x%x%x%x%x%x%x%x',''):gsub('|r','')
-                local foods=clean:match('^[Dd]iet:%s*(.+)') or clean:match('^[Ff]ood [Tt]ypes?:%s*(.+)')
-                if foods then diet=foods end
-                local skills=clean:match('^[Aa]bilities:%s*(.+)') or clean:match('^[Pp]et [Aa]bilities:%s*(.+)')
-                if skills then abilities=skills end
-                if clean:match('[Rr]ank%s+%d+') and not skills then
-                    abilities=abilities and (abilities..'; '..clean) or clean
-                end
-            end
-        end
-    end
+    if s.abilities or s.diet or s.food then diet,abilities=F.AnimalLore(unit) end
     local baseline=false
     if not abilities and record then
         abilities=record.abilities
-        if abilities and record.sources and s.abilities and s.abilityReference~=false then lines[#lines+1]='Ability reference: '..record.sources.abilities..'.' end
-        baseline=(not record.sources and not reference) and s.abilities and abilities~=nil
+        if abilities and record.sources and (s.abilities or s.independentLines and s.abilityReference) and s.abilityReference~=false then lines[#lines+1]='Ability reference: '..record.sources.abilities..'.' end
+        baseline=(not record.sources and not reference) and (s.abilities or s.independentLines and s.baseline) and abilities~=nil
     end
+    local wowheadDiet=false
     local dietSource
     if not diet and record and record.diet then diet=record.diet;dietSource=record.sources and record.sources.diet end
     if not diet and F.BeastDiet then diet,dietSource=F.BeastDiet(family) end
-    if not diet and reference then diet=reference.diet end
-    if not diet and F.petFamilyDiets then diet=F.petFamilyDiets[family];baseline=baseline or ((s.diet or s.food) and diet~=nil) end
+    if not diet and reference then diet=reference.diet;wowheadDiet=diet~=nil end
+    if not diet and F.petFamilyDiets then diet=F.petFamilyDiets[family];wowheadDiet=diet~=nil end
+    if not diet and F.petFamilyDiets then diet=F.petFamilyDiets[family];baseline=baseline or ((s.diet or s.food or s.independentLines and s.baseline) and diet~=nil) end
     if abilities and F.MarkTargetAbilities and s.abilities and s.learned~=false then abilities=F.MarkTargetAbilities(abilities) end
     if s.abilities then lines[#lines+1]='Abilities: '..(abilities or 'no database record; inspect with Beast Lore.') end
     local familyInfo=F.classicFamilies and F.classicFamilies[family]
@@ -150,13 +208,29 @@ function F.AnimalDetails(unit,s)
     end
     if s.diet then lines[#lines+1]='Eats: '..(diet or 'not revealed; inspect with Beast Lore.') end
     if s.food then lines[#lines+1]='In bags: '..F.AnimalFoodCounts(diet,level) end
-    if s.dietReference~=false and dietSource and (s.diet or s.food) then lines[#lines+1]='Diet reference: '..dietSource..'.' end
+    if s.dietReference~=false and wowheadDiet and (s.diet or s.food or s.independentLines and s.dietReference) then lines[#lines+1]='Diet reference: Wowhead Classic.' end
+    if s.dietReference~=false and dietSource and (s.diet or s.food or s.independentLines and s.dietReference) then lines[#lines+1]='Diet reference: '..dietSource..'.' end
     if s.beastReference~=false and record and record.sources and (s.beastReference==true or s.info) then lines[#lines+1]='Beast reference: '..(record.sources.name or record.sources.family or 'Unknown')..'.' end
-    if s.baseline~=false and baseline then lines[#lines+1]='Classic baseline - Season of Discovery may differ.' end
+    if s.baseline~=false and baseline then lines[#lines+1]='Classic reference baseline.' end
     return #lines>0 and table.concat(lines,'\n') or nil
 end
 function F.TargetPetDetails()
-    return F.AnimalDetails('target',F.AnimalSettings().target)
+    local fields=F.AnimalSettings().target
+    if not fields.enabled then return end
+    if type(fields.linesV1)=='table' then
+        local view={enabled=true,independentLines=true,info=false}
+        local lines=F.RangeAnimalSettings()
+        for _,field in ipairs(F.rangeAnimalFields) do view[field[1]]=lines[field[1]] end
+        return F.AnimalDetails('target',view)
+    end
+    local any=false;for _,field in ipairs(F.animalFields) do if fields[field[1]] then any=true end end
+    if not any then return end
+    -- Range-target controls are grouped. Tooltip-only leaf preferences must not
+    -- leak location/reference/training lines through an unchecked parent group.
+    local view={};for key,value in pairs(fields) do view[key]=value end
+    if not view.info then view.location=false;view.beastReference=false end
+    if not view.abilities then view.familyTraining=false;view.abilityReference=false;view.learned=false end
+    return F.AnimalDetails('target',view)
 end
 -- Tooltip-only colors: keep the underlying detail text usable by other views.
 local function petTipLine(tooltip,label,value)
@@ -202,8 +276,16 @@ if GameTooltip and GameTooltip.HookScript then
 end
 
 local inventory=CreateFrame('Frame')
-for _,event in ipairs({'BAG_UPDATE_DELAYED','GET_ITEM_INFO_RECEIVED','PLAYER_ENTERING_WORLD'}) do inventory:RegisterEvent(event) end
-inventory:SetScript('OnEvent',function() foodCache={} end)
+for _,event in ipairs({'BAG_UPDATE_DELAYED','GET_ITEM_INFO_RECEIVED','PLAYER_ENTERING_WORLD','PLAYER_TARGET_CHANGED',
+    'UNIT_AURA','UNIT_FLAGS','UNIT_LEVEL','UNIT_SPELLCAST_SUCCEEDED','SPELLS_CHANGED','PET_BAR_UPDATE'}) do inventory:RegisterEvent(event) end
+inventory:SetScript('OnEvent',function(_,event,unit)
+    if event=='GET_ITEM_INFO_RECEIVED' and (not inventoryCache or not inventoryCache.pendingIDs[unit]) then return end
+    if not event or event=='BAG_UPDATE_DELAYED' or event=='GET_ITEM_INFO_RECEIVED' or event=='PLAYER_ENTERING_WORLD' then foodCache={};inventoryCache=nil end
+    if F.InvalidateBeastLore and (not event or event=='PLAYER_ENTERING_WORLD' or event=='PLAYER_TARGET_CHANGED'
+        or (event=='UNIT_AURA' and (unit=='target' or unit=='mouseover'))
+        or (event=='UNIT_SPELLCAST_SUCCEEDED' and unit=='player')) then F.InvalidateBeastLore() end
+    if F.InvalidateRangeData then F.InvalidateRangeData(event,unit) end
+end)
 
 -- An explicit lookup is available to every class, independent of hunter UI toggles.
 function F.OpenBeastDetail()
@@ -249,7 +331,7 @@ function F.SearchBeasts(text)
     if needle=='' then return {} end
     local ids={}
     local function add(rows) for id in pairs(rows or {}) do ids[id]=true end end
-    add(F.petopiaTameability);add(F.petCreatureDB);add(F.classicCreatures)
+    add(F.petopiaTameability);add(F.petCreatureDB);add(F.classicCreatures);add(F.classicCreatures);add(F.petopiaCommunityCreatures)
     add(F.db and F.db.beastJournal and F.db.beastJournal.records)
     local matches={}
     for id in pairs(ids) do

@@ -2,9 +2,19 @@
 
 A configurable hunter toolkit for **WoW Classic Era**, with feeding, pet information, ammunition reminders, tracking, dungeon checks and nearby-unit finders.
 
-**Current beta: 3.2.9.** This is a separate addon with its own folder and saved settings.
+**Current beta: 3.2.58.** This is a separate addon with its own folder and saved settings.
 
-## Ranged weapons and performance improvements in 3.2.9
+## New features and changes - 3.2.58 Beta
+
+This Classic build has had less testing than the Forever version. If anything is broken or behaves unexpectedly, please let me know.
+
+- More flexible range window: choose individual detail lines or Range only, resize the window with text fitted to the available space, turn automatic sizing on or off, and restore original size/text. Optional Mend Pet status stays green in range and red out of range.
+- Updated native WoW menus, with the original green HunterTools menu available as a checkbox option.
+- Compact draggable minimap launcher with Show minimap button and inline Square/Round shape selection.
+- Automatic per-weapon ammo selection options and saved-character profile management, keeping Classic settings and catalogs separate from Forever.
+- Fixed the duplicate binding-header warning and the dungeon Disable Growl button. The Growl fix was confirmed in-game by the author.
+
+## Ranged weapons and performance improvements
 
 Browse crafted, instance-drop and vendor ranged weapons with colored source labels, stats, seller/boss locations and purchase requirements. Suggested automatically selects your equipped weapon type; a level box filters usable levels, and Full list restores the selected category. Compare base damage and experimental Auto Shot estimates with equipped gear. Separate Forever and Era data; no Questie dependency.
 
@@ -61,11 +71,11 @@ The estimate includes live ranged AP, ammo, scope and retained damage/speed bonu
 
 Range displays are approximate bands, not exact yard measurements. Detection depends on units the client exposes; this is not a zone-wide scanner. Arrows and private map markers require genuine public coordinates, which ordinary NPC detections may not provide. A visible targeted nameplate can receive a brief highlight. No Questie dependency is required.
 
-All 25 automated Lua 5.1 suites, syntax, TOC references, ZIP integrity and source-byte checks passed. Mock checks do not replace in-game validation. Please report the tool used, what happened and any Lua error.
+All 55 automated Classic checks, syntax, TOC references, ZIP integrity and source-byte checks passed. Mock checks do not replace in-game validation. Please report the tool used, what happened and any Lua error.
 
 ## Credits
 
-Original feeding engine: FeedPetForever by Gideon (MIT licensed); original notices are retained. Original Feed-O-Matic concept: Gazmik Fizzwidget. Adaptation and enhancements: OpenAI Codex, directed and tested by the user. The approved hunter multitool logo is original AI-generated project artwork. No affiliation or endorsement by Blizzard or the reference sites is implied.
+Original feeding engine: FeedPetForever by Gideon (MIT licensed); original notices are retained. Original concept: Gazmik Fizzwidget. Adaptation and enhancements: OpenAI Codex, directed and tested by the user. The approved hunter multitool logo is original AI-generated project artwork. No affiliation or endorsement by Blizzard or the reference sites is implied.
 
 Thanks to Raytchel Bates and Vanauge Imnewtorp for their suggestions!
 
