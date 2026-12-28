@@ -95,7 +95,7 @@ function F.UpdateMinimapLauncher()
         b=CreateFrame('Button','HunterToolsMinimapLauncher',Minimap);F.minimapLauncher=b
         b:SetSize(30,30);b:EnableMouse(true);b:SetMovable(true);b:SetFrameStrata('MEDIUM');b:SetFrameLevel(Minimap:GetFrameLevel()+8)
         b:RegisterForClicks('LeftButtonUp','RightButtonUp');b:RegisterForDrag('LeftButton')
-        b.icon=b:CreateTexture(nil,'ARTWORK');b.icon:SetTexture('Interface\\AddOns\\HunterTools\\Artwork\\HunterToolsLogo')
+        b.icon=b:CreateTexture(nil,'ARTWORK');b.icon:SetTexture('Interface\\AddOns\\HunterToolsForever\\Artwork\\HunterToolsLogo')
         b.icon:SetSize(20,20);b.icon:SetPoint('CENTER')
         b.highlight=b:CreateTexture(nil,'HIGHLIGHT');b.highlight:SetAllPoints(b.icon);b.highlight:SetColorTexture(1,1,1,0.18)
         if b.CreateMaskTexture and b.icon.AddMaskTexture then
@@ -125,7 +125,7 @@ function F.UpdateMinimapLauncher()
         b:SetScript('OnHide',function(self) stopDrag(self,true);if GameTooltip then GameTooltip:Hide() end end)
         b:SetScript('OnEnter',function(self)
             if not GameTooltip or self.dragging then return end
-            GameTooltip:SetOwner(self,'ANCHOR_LEFT');GameTooltip:SetText('HunterTools')
+            GameTooltip:SetOwner(self,'ANCHOR_LEFT');GameTooltip:SetText('HunterTools Forever')
             GameTooltip:AddLine('Click: open settings. Left-drag: move around the minimap.',1,1,1,true)
             GameTooltip:AddLine('Visibility and Square/Round shape are saved in the main menu.',1,1,1,true);GameTooltip:Show()
         end)

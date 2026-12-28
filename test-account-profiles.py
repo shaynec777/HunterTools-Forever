@@ -3,8 +3,8 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'.test-tools'))
 from lupa.lua51 import LuaRuntime
 
-for name, version in (("HunterTools", "3.2.52"),):
-    root = Path(__file__).resolve().parent / name
+for name, version in (("HunterTools", "3.2.65"), ("HunterToolsClassic", "3.2.65")):
+    root = Path(__file__).resolve().parent / ("HunterTools" if name == "HunterTools" else "classic-port/source/HunterToolsClassic")
     lua = LuaRuntime()
     addon = lua.table()
     g = lua.globals()
@@ -39,5 +39,5 @@ for name, version in (("HunterTools", "3.2.52"),):
     assert load().foodOrder is None
     for file in root.rglob("*.lua"):
         lua.compile(file.read_text(encoding="utf-8-sig"))
-    assert f"## Version: {version}" in (root / f"{name}.toc").read_text()
+    assert f"## Version: {version}" in (root / ("HunterToolsForever.toc" if name == "HunterTools" else "HunterToolsClassic.toc")).read_text()
     print(f"{name} {version}: Lua syntax, migration, reload, active protection, exact deletion, and no resurrection passed")

@@ -1,0 +1,20 @@
+[
+  {
+    "edition": "forever",
+    "abilities": 32,
+    "ranks": 155,
+    "teachingLinks": 546,
+    "creatures": 464,
+    "source": "https://www.wow-petopia.com/forever/abilities.php",
+    "sha256": "6f3c9567561147d890cadc0eebb5399f72c8d1a2e6995112f9ee2d6b3882e994"
+  },
+  {
+    "edition": "classic",
+    "abilities": 21,
+    "ranks": 111,
+    "teachingLinks": 351,
+    "creatures": 297,
+    "source": "https://www.wow-petopia.com/classic/abilities.php",
+    "sha256": "dcb06ad734cfceca091bfd5816817d87632810d70cc564c4c373717de4f75f98"
+  }
+]

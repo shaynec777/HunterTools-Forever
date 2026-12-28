@@ -40,12 +40,12 @@ for _,a in ipairs(F.petBrowserAbilities) do
   for _,animal in ipairs(r.animals) do
    links=links+1;creatures[animal.id]=true
    assert(animal.zone and animal.zone~='' and animal.levels:match('%d') and animal.family)
-   assert(animal.reference=='Classic')
+   assert(animal.reference=='Petopia Forever')
   end
  end
 end
-assert(#F.petBrowserAbilities==32 and ranks==152 and links==351)
-local n=0;for _ in pairs(creatures) do n=n+1 end;assert(n==297)
+assert(#F.petBrowserAbilities==32 and ranks==155 and links==546)
+local n=0;for _ in pairs(creatures) do n=n+1 end;assert(n==464)
 assert(bite and trainer and custom)
 local highest,scanned,nextRank=F.PetBrowserProgress(bite)
 assert(highest==0 and not scanned and nextRank.rank==1)
@@ -67,7 +67,7 @@ local first=p.animalRows[1].text;p.animalNext.scripts.OnClick();assert(p.animalP
 p.rankButtons[2].scripts.OnClick();assert(p.selectedRank==2 and p.animalPage==1)
 F.db.knownPetAbilities={bite=2};F.OpenPetAbilityBrowser();assert(p.selectedRank==3,'reopen defaults to next needed rank')
 F.db.knownPetAbilities.bite=3;p.scripts.OnUpdate(nil,1.1);assert(p.summary.text:find('Next needed: 4',1,true),'learning updates visible progress')
-p.search.text='swipe';p.search.scripts.OnTextChanged();assert(p.selectedKey=='swipe' and p.sourceNote.text:find('No verified',1,true))
+p.search.text='swipe';p.search.scripts.OnTextChanged();assert(p.selectedKey=='swipe' and p.animalRows[1].text:find('Level ',1,true))
 p.search.text='arcane resistance';p.search.scripts.OnTextChanged();assert(p.sourceNote.text:find('pet trainer',1,true))
 p.search.text='[no match]';p.search.scripts.OnTextChanged();assert(p.summary.text=='No matching abilities.' and p.animalRows[1].text=='' and not p.rankButtons[1].shown)
 p.search.text='';p.search.scripts.OnTextChanged();p.abilityNext.scripts.OnClick();assert(p.abilityPage==2)

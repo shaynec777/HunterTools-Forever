@@ -1,7 +1,7 @@
 local F={ReminderPetName=function() return 'Fang' end}
 assert(loadfile('HunterTools/InstanceCheck.lua'))('test',F)
 InCombatLockdown=function() return false end
-C_Spell={GetSpellName=function(id) return id==6795 and 'Growl' or 'Aspect of the Pack' end}
+C_Spell={GetSpellName=function(id) return (id==2649 or id==6795) and 'Growl' or 'Aspect of the Pack' end}
 GetPetActionInfo=function(i) if i==4 then return 'Growl',nil,false,false,true,true end end
 C_UnitAuras={GetAuraDataBySpellName=function() return {sourceUnit='player'} end}
 local e=F.InstanceEffects(); assert(e.growlOn and e.packOn)

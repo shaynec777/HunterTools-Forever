@@ -116,7 +116,7 @@ Candidate estimates start from your live equipped damage and apply weapon/stat, 
 
 ### Installation and feedback
 
-Extract **HunterTools** into your Forever client's **Interface/AddOns** folder, replacing existing addon files, then reload or restart WoW. Existing HunterTools settings are retained. Back up settings before manual installation.
+Extract both packaged folders, **HunterToolsForever** and **HunterTools**, into your Forever client's **Interface/AddOns** folder, replacing existing addon files, then reload or restart WoW. Existing HunterTools settings are retained. Back up settings before manual installation.
 
 If a feature doesn't work, please leave a comment describing what happened, which feature you were using, and any error message so we can investigate. Reference coverage and some candidate-weapon, scope, Beast Lore and combat interactions still need broader in-game feedback.
 
@@ -129,3 +129,10 @@ Food and partial Forever reference: Wowhead Forever. Beast/family data: [Petopia
 Thanks to **Raytchel Bates** and **Vanauge Imnewtorp** for their suggestions!
 
 Thanks to [**AalSupes**](https://www.curseforge.com/members/aalsupes) and [**BluBuryPi**](https://www.curseforge.com/members/bluburypi) for their help testing and improving HunterTools.
+
+
+## Edition naming and automatic migration
+
+Display name: HunterTools Forever. Package/install folder and TOC identity: HunterToolsForever. Classic Era is the client name, not the addon suffix. Existing SavedVariables globals and binding action identifiers are deliberately retained.
+
+Upgrading from the old HunterTools folder is automatic: this package includes a settings-only compatibility module in HunterTools and the working addon in HunterToolsForever. Keep both folders. Only HunterToolsForever provides gameplay tools. The compatibility module loads legacy saved settings before the working addon; existing new-name settings take precedence and a conflicting old snapshot is retained without merging deleted records back in. Characters migrate when they log in, including alts returning after skipped releases. No external utility is required. The compatibility folder cannot be deleted by in-game Lua and is intentionally retained for late migrations. Never reinstall an older release over the compatibility module.

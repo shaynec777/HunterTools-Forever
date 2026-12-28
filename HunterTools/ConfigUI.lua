@@ -54,7 +54,7 @@ function F.OpenConfig()
         local p=panel('HunterToolsConfig','',760,706);F.configPanel=p
         p.checks={};p.actions={};p.statusLabels={}
         local emblem=p:CreateTexture(nil,'ARTWORK');emblem:SetSize(90,90);emblem:SetPoint('TOPLEFT',24,-12)
-        emblem:SetTexture('Interface\\AddOns\\HunterTools\\Artwork\\HunterToolsLogo')
+        emblem:SetTexture('Interface\\AddOns\\HunterToolsForever\\Artwork\\HunterToolsLogo')
         F.MenuText(p,'HunterTools Forever',128,-29,550,'GameFontNormalHuge')
         F.MenuText(p,'Your field kit for the hunt',130,-62,550,'GameFontHighlight')
         p.versionLabel=F.MenuText(p,'',130,-85,550,'GameFontHighlightSmall')

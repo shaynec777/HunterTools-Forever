@@ -126,7 +126,9 @@ loader:SetScript('OnEvent',function(_,event,a,b,c)
     if event=='ADDON_LOADED' then
         if a~=addonName then return end
         loader:UnregisterEvent('ADDON_LOADED')
+        if F.ApplyLegacyFolderMigration then F.ApplyLegacyFolderMigration() end
         F.LoadSettings()
+        if F.StartClassRange and F.StartClassRange() then return end
         F.ReplayPetAbilityLearning()
         SLASH_HUNTERTOOLSFOREVER1='/ht'
         SLASH_HUNTERTOOLSFOREVER2='/huntertools'

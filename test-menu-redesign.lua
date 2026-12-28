@@ -69,7 +69,7 @@ C_PetInfo={CanPetEatItem=function() return true end}
 local function find(text) for _,w in ipairs(all) do if w.text==text then return w end end;error('Missing '..text) end
 F.OpenConfig();local menu=F.configPanel
 assert(menu.bg[4]==0.80 and menu.width==760 and menu.scale<=1)
-local logo=false;for _,w in ipairs(all) do if w.texture=='Interface\\AddOns\\HunterTools\\Artwork\\HunterToolsLogo' then logo=true end end;assert(logo)
+local logo=false;for _,w in ipairs(all) do if w.texture=='Interface\\AddOns\\HunterToolsForever\\Artwork\\HunterToolsLogo' then logo=true end end;assert(logo)
 menu.actions.weapons.scripts.OnClick();assert(F.weaponSettingsPanel.shown and not menu.shown)
 F.weaponSettingsPanel.scopeChoices.none.scripts.OnClick();assert(F.WeaponCompareSettings().scope=='none')
 F.OpenConfig();assert(not F.weaponSettingsPanel.shown and menu.shown)

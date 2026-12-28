@@ -1,5 +1,5 @@
 local _, addon = ...
-local isForever = "HunterTools" == "HunterTools"
+local isForever = true -- Saved-variable globals deliberately retain their legacy names.
 
 local function plain(value)
     if not issecretvalue or not issecretvalue(value) then return value end

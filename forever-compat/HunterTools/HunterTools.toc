@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: HunterTools Forever - settings compatibility
+## Version: 3.2.68
+## Notes: Settings-only compatibility module. No feeding, windows, bindings or gameplay handlers.
+## LoadOnDemand: 1
+## SavedVariables: HunterToolsAccountDB
+## SavedVariablesPerCharacter: HunterToolsDB
+LegacySettings.lua

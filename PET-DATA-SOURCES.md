@@ -17,7 +17,6 @@ Regenerate with download-forever-spells.py --refresh and build-pet-learning-map.
 
 Traditional roles use the existing FamilyInfoData.lua classification, exposed as a Classic baseline with Unknown for unlisted families. No role tiers are displayed.
 
-PetFoodTypes.lua extracts only the six diet groups from the locally retained GFW_FeedOMatic/FeedOMatic_Foods.lua in the prior project. The bonus-food group is excluded to avoid overwriting diet classifications. Counts use item IDs, not name guesses. Unknown catalog foods make counts explicitly partial. No addon logic was copied from that reference.
 
 Live Beast Lore ability/diet text takes priority. Food suitability for wild animals uses the traditional food item level >= animal level - 30 rule, labeled as a Classic estimate. It does not apply your own pet's CanPetEatItem result to a different animal. Bag totals include protected/locked food, do not include bank inventory, and do not change feeding selection. These reference facts and level rules still need in-game Forever verification.
 
@@ -59,3 +58,8 @@ Local collection is enabled by default as requested. `/ht beasts` opens the jour
 Fresh tame capture correlates Tame Beast cast-sent / channel start on an identified wild target with a new pet appearing within 30 seconds. The first complete, public pet spellbook is captured, with a five-second loading window after the pet appears. Failed/interrupted casts, pre-existing pets, stable summons without a tame, changed pet GUIDs, late training and secret/combat data are excluded. All spell IDs are retained for research, including unknown spells. Recognized non-trainer ranks become local teaching references. An empty or incomplete spellbook is not proof of no abilities. Current pets tamed before installation cannot be retroactively assigned a wild NPC ID.
 
 Regression checks cover precedence per field (including false values), incomplete records, source labels, sightings, tame identity/events/loading, training and stable exclusions, export, UI controls, copy fallbacks, and combat/secret guards. New modules require a client restart for in-game verification.
+
+
+## Petopia ability refresh - 3.2.66
+
+Edition-specific public abilities.php pages retained with hashes under reference-data/petopia-refresh; regenerate with refresh-petopia-abilities.py. Forever: 32 abilities, 155 ranks, 546 teaching links, 464 animals. Classic: 21 abilities, 111 ranks, 351 teaching links, 297 animals. Import only factual identity/rank/level/location/spell-ID fields, not descriptions or artwork. Forever uses its current table format and explicit spell IDs; Classic uses its own rank list and retained verified Classic spell IDs. Five newly listed Classic resistance ranks have unknown spell IDs; leave those IDs unset rather than guessing. Missing training sources or pet levels remain unknown. Existing live observations, ruleset/profile data and community provenance are preserved; family diets were not refreshed. Local test builds only; native verification and publication remain pending.

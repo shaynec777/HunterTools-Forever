@@ -17,7 +17,6 @@ for p in DEST.rglob('*'):
     t = t.replace('HunterTools Forever', 'HunterTools Classic')
     t = re.sub(r'HunterTools(?! Classic)', 'HunterToolsClassic', t)
     t = t.replace('GFWForever', 'GFWClassic').replace('GFWFOREVER', 'GFWCLASSIC')
-    t = t.replace('FeedomaticTooDB', 'HunterToolsClassicLegacyDB')
     t = t.replace('www.wowhead.com/forever/', 'www.wowhead.com/classic/')
     for ns, private in [('C_PetInfo','ClassicPetInfo'),('C_SpellBook','ClassicSpellBook'),
                         ('C_Spell','ClassicSpell'),('C_UnitAuras','ClassicAuras'),
@@ -39,7 +38,6 @@ p.write_text(t, encoding='utf-8')
 p = DEST/'HunterToolsClassic.toc'; t=p.read_text(encoding='utf-8')
 t=t.replace('## Interface: 16001','## Interface: 11509').replace('## Version: 3.1.5','## Version: 0.1.0-beta1')
 t=t.replace('## Title: HunterTools Classic','## Title: HunterTools Classic (Era test)')
-t=t.replace('## OptionalDeps: FeedomaticToo\n','')
 t=t.replace('Core.lua\n','ClassicCompat.lua\nCore.lua\n',1)
 t=t.replace('ForeverPetData.lua\n','').replace('PetopiaForeverData.lua\n','')
 t=t.replace('PetBrowserData.lua\n','PetBrowserData.lua\nClassicReference.lua\n')

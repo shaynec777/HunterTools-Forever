@@ -1,6 +1,6 @@
 local _,F=...
-BINDING_HEADER_HUNTERTOOLS="HunterTools"
-_G["BINDING_NAME_CLICK HunterToolsEquipWeaponAmmo:LeftButton"]="HunterTools: Cycle ammo"
+BINDING_HEADER_HUNTERTOOLS="HunterTools Forever"
+_G["BINDING_NAME_CLICK HunterToolsEquipWeaponAmmo:LeftButton"]="HunterTools Forever: Cycle ammo"
 local function public(v) return not issecretvalue or not issecretvalue(v) end
 local function read(fn,...)
     if type(fn)~='function' then return end
@@ -242,7 +242,7 @@ function F.OpenAutoAmmoSettings()
             local a=F.AutoAmmoSettings();for i,mode in ipairs(modes) do if a.switchMessage==mode then a.switchMessage=modes[i%#modes+1];break end end;p:Refresh()
         end)
         if F.BindMenuChoice then F.BindMenuChoice(p.message,'Ammo switch messages',{{'banner','On-screen'},{'chat','Chat'},{'both','Both'},{'off','Off'}},function() return F.AutoAmmoSettings().switchMessage end,function(v) F.AutoAmmoSettings().switchMessage=v end,function() p:Refresh() end) end
-        local help=p:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');help:SetPoint('TOPLEFT',25,-322);help:SetWidth(490);help:SetText('Key Bindings > AddOns > HunterTools: Cycle ammo. Choices must be saved before combat.')
+        local help=p:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');help:SetPoint('TOPLEFT',25,-322);help:SetWidth(490);help:SetText('Key Bindings > AddOns > HunterTools Forever: Cycle ammo. Choices must be saved before combat.')
         button('Remember equipped ammo',25,-245,F.RememberAutoAmmo)
         button('Clear saved ammo',280,-245,function() F.AutoAmmoSettings().preferredAmmo={};F.autoAmmoPending=nil;F.RefreshAutoAmmoButton() end)
         button('Equip preferred ammo now',25,-280,F.QueueAutoAmmo)

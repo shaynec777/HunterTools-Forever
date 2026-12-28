@@ -9,7 +9,6 @@ Use the laptop game folders shown by Battle.net. Copy complete addon folders, in
 - Forever: copy HunterTools (interface 16001).
 - Classic Era: copy classic-port/source/HunterToolsClassic (interface 11509).
 
-Keep the edition folder names intact. The .toc file must be directly inside its addon folder. The legacy FeedomaticToo folder is a Forever settings-migration loader; copy it only if migrating an old FeedomaticToo installation. Fully restart WoW for a new addon or new module; /reload loads edits to existing modules.
 
 The editions use separate saved variables. Git contains code and reference data, not your character settings. Moving settings between computers is a separate manual operation; installing source does not copy them.
 

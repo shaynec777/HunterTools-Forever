@@ -127,6 +127,7 @@ loader:SetScript('OnEvent',function(_,event,a,b,c)
         if a~=addonName then return end
         loader:UnregisterEvent('ADDON_LOADED')
         F.LoadSettings()
+        if F.StartClassRange and F.StartClassRange() then return end
         F.ReplayPetAbilityLearning()
         SLASH_HUNTERTOOLSCLASSIC1='/ht'
         SLASH_HUNTERTOOLSCLASSIC2='/huntertools'

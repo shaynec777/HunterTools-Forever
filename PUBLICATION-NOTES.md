@@ -27,7 +27,6 @@ Published as HunterTools 3.0.2 on GitHub on October 16, 2026; submitted to Curse
 
 Testing update, October 16, 2026: the user confirmed the food-warning fix after logging out and back in, with no false warning immediately or after inventory settled.
 
-FeedomaticToo has morphed into HunterTools due to the many great suggestions we've received!
 
 ## Pet database caveat
 

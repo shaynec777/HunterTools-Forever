@@ -25,7 +25,7 @@ local function remove(records)
     for _, entry in ipairs(records) do entry.list[entry.key] = nil end
 end
 
-if addonName == "HunterTools" then
+if addonName == "HunterToolsForever" or addonName == "HunterTools" then
     suite.providers[addonName] = {
         collect = function(add)
             for _, entry in pairs(HunterToolsAccountDB and HunterToolsAccountDB.profiles or {}) do
@@ -137,7 +137,7 @@ end
 
 local slash = ({
     AltTools = "ALTTOOLS", BagTools = "BAGTOOLS", CommunicationToolsForever = "FOREVERCOMMUNICATIONS",
-    CraftingTools = "CRAFTINGTOOLS", HunterTools = "HUNTERTOOLSFOREVER",
+    CraftingTools = "CRAFTINGTOOLS", HunterTools = "HUNTERTOOLSFOREVER", HunterToolsForever = "HUNTERTOOLSFOREVER",
     MailToolsForever = "MAILTOOLSFOREVER", MiniMapTools = "MINIMAPTOOLS",
 })[addonName]
 local function installCommand()

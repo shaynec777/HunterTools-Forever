@@ -52,13 +52,13 @@ function F.BuildInstancePrompt()
     p.message:SetPoint('TOPLEFT',25,-55); p.message:SetWidth(470)
     p.buttons={}
     for i,spec in ipairs({{'growl','Disable Growl'}}) do
-        local b=CreateFrame('Button',nil,p,'SecureActionButtonTemplate,UIPanelButtonTemplate')
+        local b=CreateFrame('Button',nil,p,'UIPanelButtonTemplate,SecureActionButtonTemplate')
         b:SetSize(145,26); b:SetPoint('BOTTOMLEFT',25+(i-1)*160,60)
-        b:SetText(spec[2]); b:RegisterForClicks('LeftButtonUp'); b:SetAttribute('useOnKeyDown',false)
+        b:SetText(spec[2]); b:RegisterForClicks('LeftButtonDown','LeftButtonUp'); b:SetAttribute('useOnKeyDown',false)
         b:SetAttribute('type','macro'); p.buttons[spec[1]]=b
         local choice=spec[1]
-        b:SetScript('PostClick',function()
-            if InCombatLockdown() then return end
+        b:SetScript('PostClick',function(_,button,down)
+            if button~='LeftButton' or down or InCombatLockdown() then return end
             -- Let the client report the result before redrawing the choices.
             F.instanceCheckAt=GetTime()+0.5
         end)

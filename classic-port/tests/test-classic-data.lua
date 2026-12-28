@@ -6,7 +6,7 @@ local byName={};local count=0
 for _,ability in ipairs(F.petBrowserAbilities) do
     byName[ability.name]=ability
     for _,rank in ipairs(ability.ranks) do
-        assert(rank.spellID<100000 and rank.petLevel<=60,'Forever spell leaked into Classic data')
+        assert((rank.spellID==nil or rank.spellID<100000) and rank.petLevel<=60,'Forever spell leaked into Classic data')
         count=count+1
     end
 end
